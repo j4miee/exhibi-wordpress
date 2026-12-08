@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Exhibi Content Installer
  * Description: Populates the Exhibi WordPress theme with editorial pages, collection imagery and prepared mockup product listings.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: Exhibi
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -10,7 +10,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'EXHIBI_CI_VERSION', '2.0.0' );
+define( 'EXHIBI_CI_VERSION', '2.0.1' );
 
 add_action( 'admin_menu', function () {
 	add_management_page( 'Exhibi Content Installer', 'Exhibi Content Installer', 'manage_options', 'exhibi-content-installer', 'exhibi_ci_screen' );
@@ -94,7 +94,9 @@ function exhibi_ci_screen() {
 	$result = null;
 	if ( isset( $_POST['exhibi_ci_import'] ) ) {
 		check_admin_referer( 'exhibi_ci_import_action', 'exhibi_ci_nonce' );
-		$result = exhibi_ci_run();
+		$result = empty( $_POST['exhibi_ci_confirm'] )
+			? array( 'message' => 'Please confirm that you understand the placeholder content requirements.', 'errors' => array(), 'created_products' => array() )
+			: exhibi_ci_run();
 	}
 	?>
 	<div class="wrap" style="max-width:900px">
@@ -131,6 +133,22 @@ function exhibi_ci_run() {
 	$created_pages = array();
 	$created_products = array();
 	$images = array();
+
+	// Retire unfinished demo listings created by the earlier 1.0 importer.
+	$legacy_demo_ids = get_posts( array( 'post_type' => 'product', 'post_status' => array( 'publish', 'private' ), 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	foreach ( $legacy_demo_ids as $legacy_id ) {
+		$legacy_content = get_post_field( 'post_content', $legacy_id );
+		if ( false !== strpos( $legacy_content, 'DEMO LISTING' ) || false !== strpos( $legacy_content, 'Demonstration product only' ) ) {
+			wp_update_post( array( 'ID' => $legacy_id, 'post_status' => 'draft' ) );
+			$legacy_product = wc_get_product( $legacy_id );
+			if ( $legacy_product ) {
+				$legacy_product->set_regular_price( '' );
+				$legacy_product->set_sale_price( '' );
+				$legacy_product->set_downloadable( false );
+				$legacy_product->save();
+			}
+		}
+	}
 
 	// Collection categories and their own Media Library thumbnails.
 	if ( ! taxonomy_exists( 'product_cat' ) ) {
