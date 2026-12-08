@@ -1,26 +1,15 @@
 <?php
 /**
- * Footer template.
- *
+ * Exhibi editorial footer.
  * @package Exhibi
  */
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 ?>
 </main>
 <footer class="site-footer">
-	<div class="footer-main">
-		<div class="footer-brand">
-			<a class="site-logo footer-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">exhibi<span class="logo-period">.</span></a>
-			<p>Good design deserves a good setting.</p>
-		</div>
-		<div class="footer-links">
-			<div><span class="footer-heading">Explore</span><?php wp_nav_menu( array( 'theme_location' => 'footer', 'container' => false, 'fallback_cb' => false ) ); ?></div>
-			<div><span class="footer-heading">Help</span><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Contact</a><a href="<?php echo esc_url( home_url( '/shipping-returns/' ) ); ?>">FAQs</a></div>
-		</div>
-	</div>
-	<div class="footer-bottom"><span>© <?php echo esc_html( gmdate( 'Y' ) ); ?> Exhibi Studio</span><span>Made for the details.</span></div>
+  <div class="footer-top"><span>© <?php echo esc_html( gmdate( 'Y' ) ); ?> Exhibi Studio</span><span>Art-directed mockups for independent creatives.</span></div>
+  <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="footer-wordmark" aria-label="Exhibi home">Exhibi<span>.</span></a>
+  <div class="footer-bottom"><a href="#top">Back to top ↑</a><div><a href="<?php echo esc_url( home_url( '/licensing/' ) ); ?>">Usage & licence</a><?php if ( function_exists( 'wc_get_cart_url' ) ) : ?><a href="<?php echo esc_url( wc_get_cart_url() ); ?>">Shopping bag</a><?php endif; ?></div></div>
 </footer>
 <?php wp_footer(); ?>
 </body>
