@@ -28,8 +28,8 @@ jobs:
       - name: Publish installable ZIP
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: exhibi-content-installer-v2.0.0
-          name: Exhibi Content Installer 2.0.0
+          tag_name: exhibi-content-installer-v2.0.1
+          name: Exhibi Content Installer 2.0.1
           body: Installable WordPress plugin. Upload the ZIP in Plugins → Add New → Upload Plugin. Run Tools → Exhibi Content Installer after activation.
           files: exhibi-content-installer.zip
         env:
