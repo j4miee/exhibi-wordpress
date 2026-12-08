@@ -23,6 +23,6 @@ get_header();
 		<details><summary>Does one Commercial licence cover every project?</summary><p>No. Commercial permission is intended for one defined client, brand or campaign. Contact Exhibi if you need a wider rollout or repeat use across unrelated projects.</p></details>
 		<details><summary>What if my use does not fit these examples?</summary><p>Get in touch before publishing. We can confirm whether the standard licence applies or agree an extended permission in writing.</p></details>
 	</div></div>
-	<p class="licensing-disclaimer">These are the proposed Exhibi licence terms for the products offered on this site. The licence selected at checkout and the terms supplied with your order should be treated as the governing terms. Review and approve these permissions before accepting customer orders.</p>
+	<p class="licensing-disclaimer">This guide is a plain-English summary of the permissions offered with Exhibi products. The full terms supplied with your order take precedence. If your intended use is not covered here, contact Exhibi before publishing.</p>
 </section>
 <?php get_footer(); ?>
