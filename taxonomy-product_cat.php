@@ -15,7 +15,8 @@ $scene_fallbacks = array(
 	'https://raw.githubusercontent.com/j4miee/watermark-mockup-studio/main/public/scenes/cards.jpg',
 );
 $collection_image = $thumbnail_id ? wp_get_attachment_image_url( $thumbnail_id, 'full' ) : $scene_fallbacks[ absint( $term->term_id ) % count( $scene_fallbacks ) ];
-$product_query = new WP_Query( array(
+$ordering_args = function_exists( 'WC' ) && WC()->query ? WC()->query->get_catalog_ordering_args() : array();
+$product_query = new WP_Query( array_merge( array(
 	'post_type' => 'product',
 	'post_status' => 'publish',
 	'posts_per_page' => 24,
