@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EXHIBI_VERSION', '2.0.0' );
+define( 'EXHIBI_VERSION', '2.1.0' );
 
 function exhibi_setup() {
 	load_theme_textdomain( 'exhibi', get_template_directory() . '/languages' );
@@ -29,12 +29,19 @@ add_action( 'after_setup_theme', 'exhibi_setup' );
 
 function exhibi_assets() {
 	$css_file = get_template_directory() . '/assets/css/main.css';
+	$details_file = get_template_directory() . '/assets/css/storefront-details.css';
 	$js_file  = get_template_directory() . '/assets/js/main.js';
 	wp_enqueue_style(
 		'exhibi-main',
 		get_template_directory_uri() . '/assets/css/main.css',
 		array(),
 		file_exists( $css_file ) ? (string) filemtime( $css_file ) : EXHIBI_VERSION
+	);
+	wp_enqueue_style(
+		'exhibi-storefront-details',
+		get_template_directory_uri() . '/assets/css/storefront-details.css',
+		array( 'exhibi-main' ),
+		file_exists( $details_file ) ? (string) filemtime( $details_file ) : EXHIBI_VERSION
 	);
 	wp_enqueue_script(
 		'exhibi-main',
@@ -53,3 +60,66 @@ function exhibi_body_classes( $classes ) {
 	return $classes;
 }
 add_filter( 'body_class', 'exhibi_body_classes' );
+
+/**
+ * Product editorial fields, maintained alongside WooCommerce product data.
+ */
+function exhibi_add_product_details_box() {
+	add_meta_box(
+		'exhibi-product-details',
+		__( 'Exhibi product details', 'exhibi' ),
+		'exhibi_render_product_details_box',
+		'product',
+		'normal',
+		'default'
+	);
+}
+add_action( 'add_meta_boxes_product', 'exhibi_add_product_details_box' );
+
+function exhibi_render_product_details_box( $post ) {
+	wp_nonce_field( 'exhibi_save_product_details', 'exhibi_product_details_nonce' );
+	$fields = array(
+		'exhibi_product_subtitle' => array( 'Product subtitle', 'A short editorial line shown beneath the product title.' ),
+		'exhibi_dimensions' => array( 'Artwork dimensions', 'For example: 6000 × 6000 px. Leave blank if not confirmed.' ),
+		'exhibi_file_format' => array( 'File format', 'For example: Layered PSD, RGB, 300 dpi.' ),
+		'exhibi_software' => array( 'Software / compatibility', 'For example: Adobe Photoshop CC 2020+.' ),
+		'exhibi_contents' => array( 'What is included', 'Separate items with line breaks. Only list files actually included.' ),
+		'exhibi_license_note' => array( 'Product-specific licence note', 'Optional clarification for this product. General licence terms still apply.' ),
+	);
+	echo '<style>.exhibi-meta-field{margin:0 0 16px}.exhibi-meta-field label{display:block;font-weight:600;margin-bottom:5px}.exhibi-meta-field input,.exhibi-meta-field textarea{width:100%;max-width:760px}.exhibi-meta-field p{margin:4px 0;color:#646970}</style>';
+	foreach ( $fields as $key => $field ) {
+		$value = get_post_meta( $post->ID, $key, true );
+		$is_textarea = in_array( $key, array( 'exhibi_contents', 'exhibi_license_note' ), true );
+		echo '<div class="exhibi-meta-field"><label for="' . esc_attr( $key ) . '">' . esc_html( $field[0] ) . '</label>';
+		if ( $is_textarea ) {
+			echo '<textarea rows="3" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '">' . esc_textarea( $value ) . '</textarea>';
+		} else {
+			echo '<input type="text" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '">';
+		}
+		echo '<p>' . esc_html( $field[1] ) . '</p></div>';
+	}
+}
+
+function exhibi_save_product_details( $post_id ) {
+	if ( ! isset( $_POST['exhibi_product_details_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['exhibi_product_details_nonce'] ) ), 'exhibi_save_product_details' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	$keys = array( 'exhibi_product_subtitle', 'exhibi_dimensions', 'exhibi_file_format', 'exhibi_software', 'exhibi_contents', 'exhibi_license_note' );
+	foreach ( $keys as $key ) {
+		if ( isset( $_POST[ $key ] ) ) {
+			$value = 'exhibi_contents' === $key || 'exhibi_license_note' === $key
+				? sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) )
+				: sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
+			update_post_meta( $post_id, $key, $value );
+		} else {
+			delete_post_meta( $post_id, $key );
+		}
+	}
+}
+add_action( 'save_post_product', 'exhibi_save_product_details' );

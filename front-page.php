@@ -17,9 +17,10 @@ $scenes = array(
   array( 'id' => 'cup', 'title' => 'Coffee Cup', 'tag' => 'Packaging', 'src' => $scene_base . 'cup.jpg', 'x' => 50, 'y' => 55, 'w' => 16 ),
 );
 $collections = array(
-  array( 'id' => 'daily-ritual', 'number' => '01', 'title' => 'The Daily Ritual', 'subtitle' => 'Coffee, packaging & everyday objects', 'description' => 'Scenes for the rituals, counters and objects that bring hospitality brands to life.', 'image' => $scene_base . 'cup.jpg', 'filter' => 'packaging' ),
-  array( 'id' => 'print-paper', 'number' => '02', 'title' => 'Print & Paper', 'subtitle' => 'A study in printed matter', 'description' => 'Tactile compositions for identities that live on paper.', 'image' => $scene_base . 'poster.jpg', 'filter' => 'print' ),
-  array( 'id' => 'off-duty', 'number' => '03', 'title' => 'Off Duty', 'subtitle' => 'Apparel & carry goods', 'description' => 'Relaxed, considered scenes for independent labels and merchandise.', 'image' => $scene_base . 'tote.jpg', 'filter' => 'apparel' ),
+  array( 'id' => 'restaurant-hospitality', 'number' => '01', 'title' => 'Restaurant & Hospitality', 'subtitle' => 'Spaces, menus & service rituals', 'description' => 'A visual toolkit for the independent cafés, bars and restaurants shaping their own identity.', 'image' => $scene_base . 'cup.jpg', 'slug' => 'restaurant-hospitality' ),
+  array( 'id' => 'coffee-packaging', 'number' => '02', 'title' => 'Coffee & Packaging', 'subtitle' => 'The everyday objects of a brand', 'description' => 'Cups, labels and packaging scenes made for the daily rituals around good food and drink.', 'image' => $scene_base . 'can.jpg', 'slug' => 'coffee-packaging' ),
+  array( 'id' => 'print-paper', 'number' => '03', 'title' => 'Print & Paper', 'subtitle' => 'A study in printed matter', 'description' => 'Tactile compositions for identities that live on paper, from menus to posters and stationery.', 'image' => $scene_base . 'poster.jpg', 'slug' => 'print-paper' ),
+  array( 'id' => 'retail-lifestyle', 'number' => '04', 'title' => 'Retail & Lifestyle', 'subtitle' => 'Objects, apparel & independent labels', 'description' => 'Relaxed, considered scenes for products and brands with a distinct point of view.', 'image' => $scene_base . 'tote.jpg', 'slug' => 'retail-lifestyle' ),
 );
 $products = function_exists( 'wc_get_products' ) ? wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'orderby' => 'menu_order', 'order' => 'ASC' ) ) : array();
 $categories = array( 'All', 'Packaging', 'Stationery', 'Apparel', 'Print' );
@@ -57,11 +58,16 @@ $categories = array( 'All', 'Packaging', 'Stationery', 'Apparel', 'Print' );
 <section id="collections" class="collections-section">
   <div class="section-intro reveal"><div><p class="section-kicker">Curated worlds / 01</p><h2>Explore the collections<span class="serif-dot">.</span></h2></div><p>A considered edit of scenes, grouped by mood, material and the worlds they belong to.</p></div>
   <div class="collection-grid">
-    <?php foreach ( $collections as $index => $collection ) : ?>
-      <a class="collection-card reveal <?php echo 1 === $index ? 'collection-card-offset' : ''; ?>" href="#catalogue" data-collection-filter="<?php echo esc_attr( $collection['filter'] ); ?>">
+    <?php foreach ( $collections as $index => $collection ) :
+      $collection_term = get_term_by( 'slug', $collection['slug'], 'product_cat' );
+      $collection_url = $collection_term && ! is_wp_error( $collection_term ) ? get_term_link( $collection_term ) : ( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ) );
+      $collection_count = $collection_term && ! is_wp_error( $collection_term ) ? (int) $collection_term->count : 0;
+      $collection_description = $collection_term && ! is_wp_error( $collection_term ) && $collection_term->description ? $collection_term->description : $collection['description'];
+      ?>
+      <a class="collection-card reveal" href="<?php echo esc_url( $collection_url ); ?>">
         <div class="collection-image"><img src="<?php echo esc_url( $collection['image'] ); ?>" alt="<?php echo esc_attr( $collection['title'] ); ?>" loading="lazy"><span class="collection-number"><?php echo esc_html( $collection['number'] ); ?> / COLLECTION</span><span class="collection-arrow">↗</span></div>
-        <div class="collection-meta"><div><h3><?php echo esc_html( $collection['title'] ); ?></h3><p><?php echo esc_html( $collection['subtitle'] ); ?></p></div><span class="scene-count">02 scenes</span></div>
-        <p class="collection-description"><?php echo esc_html( $collection['description'] ); ?></p>
+        <div class="collection-meta"><div><h3><?php echo esc_html( $collection['title'] ); ?></h3><p><?php echo esc_html( $collection['subtitle'] ); ?></p></div><span class="scene-count"><?php echo esc_html( $collection_count ); ?> scenes</span></div>
+        <p class="collection-description"><?php echo esc_html( $collection_description ); ?></p>
       </a>
     <?php endforeach; ?>
   </div>
