@@ -25,8 +25,7 @@ $product_query = new WP_Query( array_merge( array(
 		'taxonomy' => 'product_cat',
 		'field' => 'term_id',
 		'terms' => $term->term_id,
-	) ),
-) );
+	) ), $ordering_args ) );
 ?>
 <section class="collection-archive">
 	<div class="collection-archive-hero">
