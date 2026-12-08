@@ -135,3 +135,7 @@
  .collection-archive-toolbar{align-items:flex-start;flex-direction:column}.collection-licence-strip{margin:0 -18px;padding:65px 18px}
  .licensing-page{padding:100px 18px 70px}.licensing-hero{padding-bottom:65px}.licence-comparison{padding:45px 0}.licence-card{padding:22px}
 }
+
+@media(min-width:1100px){.collections-section .collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.collections-section .collection-card-offset{margin-top:0}}
+@media(max-width:1099px){.collections-section .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collections-section .collection-card-offset{margin-top:0}}
+@media(max-width:640px){.collections-section .collection-grid{grid-template-columns:1fr}}
