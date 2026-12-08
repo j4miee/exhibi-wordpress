@@ -1,0 +1,36 @@
+name: Package Exhibi Content Installer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'exhibi-content-installer.php'
+      - '.github/workflows/package-exhibi-plugin.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate PHP
+        run: php -l exhibi-content-installer.php
+      - name: Build WordPress plugin ZIP
+        run: |
+          mkdir -p build/exhibi-content-installer
+          cp exhibi-content-installer.php build/exhibi-content-installer/exhibi-content-installer.php
+          cd build
+          zip -r ../exhibi-content-installer.zip exhibi-content-installer
+      - name: Publish installable ZIP
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: exhibi-content-installer-v2.0.0
+          name: Exhibi Content Installer 2.0.0
+          body: Installable WordPress plugin. Upload the ZIP in Plugins → Add New → Upload Plugin. Run Tools → Exhibi Content Installer after activation.
+          files: exhibi-content-installer.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
