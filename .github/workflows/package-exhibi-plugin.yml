@@ -3,7 +3,7 @@ name: Package Exhibi Content Installer
 on:
   push:
     branches:
-      - exhibi-content-installer
+      - main
     paths:
       - 'exhibi-content-installer.php'
       - '.github/workflows/package-exhibi-plugin.yml'
