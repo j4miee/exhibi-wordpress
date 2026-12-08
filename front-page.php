@@ -114,24 +114,14 @@ $categories = array( 'All', 'Packaging', 'Stationery', 'Apparel', 'Print' );
   <?php endif; ?>
 </section>
 
-<section id="studio" class="studio-section">
-  <div class="studio-heading reveal"><div><p class="section-kicker">Browser tool · Preview only</p><h2>Put your identity in the scene.</h2></div><p>Upload a logo, choose a scene and test the scale. The preview is a quick visual guide; the downloadable product is intended to provide the layered Photoshop workflow.</p></div>
-  <div class="studio-grid">
-    <div class="studio-canvas" id="studio-canvas" oncontextmenu="return false;">
-      <img class="studio-background" id="studio-background" src="<?php echo esc_url( $scene_base . 'can.jpg' ); ?>" alt="Mockup preview">
-      <img class="studio-logo" id="studio-logo" alt="Uploaded logo preview" hidden>
-      <div class="studio-watermark" aria-hidden="true"><?php for ( $i = 0; $i < 14; $i++ ) : ?><span>EXHIBI · PREVIEW　 EXHIBI · PREVIEW　 EXHIBI · PREVIEW</span><?php endfor; ?></div>
-      <button type="button" class="studio-add-logo" id="studio-add-logo">Add your logo ↗</button>
-      <span class="studio-watermark-label">Watermarked preview</span>
-    </div>
-    <div class="studio-controls">
-      <div><p class="control-kicker">01 — Your artwork</p><input id="studio-file" type="file" accept="image/png,image/svg+xml,image/jpeg" hidden><button type="button" class="upload-control" id="studio-upload">Choose a logo file <small>PNG, SVG or JPEG · transparent PNG recommended</small></button><button type="button" class="remove-logo" id="studio-remove" hidden>Remove artwork</button></div>
-      <div><p class="control-kicker">02 — Choose a scene</p><div class="scene-picker"><?php foreach ( $scenes as $index => $scene ) : ?><button type="button" class="scene-option <?php echo 0 === $index ? 'is-selected' : ''; ?>" data-scene="<?php echo esc_attr( wp_json_encode( $scene ) ); ?>" aria-label="<?php echo esc_attr( $scene['title'] ); ?>"><img src="<?php echo esc_url( $scene['src'] ); ?>" alt="" loading="lazy"></button><?php endforeach; ?></div><p class="selected-scene" id="selected-scene">Selected: Aluminium Can</p></div>
-      <div><div class="range-label"><label for="logo-scale">03 — Logo size</label><span id="scale-value">100%</span></div><input id="logo-scale" type="range" min="0.5" max="1.8" step="0.05" value="1"></div>
-      <div><div class="range-label"><label for="logo-opacity">04 — Artwork opacity</label><span id="opacity-value">82%</span></div><input id="logo-opacity" type="range" min="25" max="100" step="1" value="82"></div>
-      <div class="studio-export"><button type="button" id="studio-export" disabled>Export watermarked JPG preview</button><p>This browser tool exports a flattened, watermarked JPG for concept review. It is not the layered PSD download.</p></div>
-    </div>
+<section id="workflow" class="workflow-section">
+  <div class="workflow-heading"><div><p class="section-kicker">A better way to present / 04</p><h2>From blank canvas<br><em>to brand world.</em></h2></div><p>Every Exhibi scene is made to help you present the details of an identity with clarity, atmosphere and a little more intention.</p></div>
+  <div class="workflow-steps">
+    <article><span>01 / CHOOSE YOUR SCENE</span><div class="workflow-number">01</div><h3>Find the right setting.</h3><p>Browse scenes by industry, material and format. Start with the environment that makes sense for the brand you are building.</p></article>
+    <article><span>02 / MAKE IT YOURS</span><div class="workflow-number">02</div><h3>Bring your artwork in.</h3><p>Open the layered Photoshop file, replace the smart object and fine-tune the details. Keep the perspective, light and texture of the original scene.</p></article>
+    <article><span>03 / PRESENT WITH PURPOSE</span><div class="workflow-number">03</div><h3>Show the whole idea.</h3><p>Export polished visuals for presentations, portfolios and approved client work, with a licence that fits the project.</p></article>
   </div>
+  <div class="workflow-footer"><p>Made for designers, independent studios and thoughtful brands.</p><a href="#catalogue">Explore the mockup library ↗</a></div>
 </section>
 
 <section id="licence" class="licence-section">
