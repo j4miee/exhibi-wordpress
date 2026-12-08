@@ -92,7 +92,8 @@ $categories = array( 'All', 'Packaging', 'Stationery', 'Apparel', 'Print' );
         if ( $tags && ! is_wp_error( $tags ) ) foreach ( $tags as $tag ) $labels[] = strtolower( $tag->name );
         $fallback = $scenes[ $index % count( $scenes ) ]['src'];
         $image = $product->get_image_id() ? wp_get_attachment_image_url( $product->get_image_id(), 'large' ) : $fallback;
-        $is_free = (float) $product->get_price() <= 0;
+        $catalogue_price = $product->get_price( 'edit' );
+        $is_free = ( '' === $catalogue_price || (float) $catalogue_price <= 0 );
         ?>
         <article class="product-card" data-product-tags="<?php echo esc_attr( implode( '|', $labels ) ); ?>" data-product-free="<?php echo $is_free ? '1' : '0'; ?>">
           <a class="product-image-link" href="<?php echo esc_url( get_permalink( $product_id ) ); ?>"><div class="product-image"><img src="<?php echo esc_url( $image ); ?>" alt="<?php echo esc_attr( $product->get_name() ); ?> art-directed PSD mockup" loading="lazy"><span class="product-tag"><?php echo esc_html( $labels ? ucwords( $labels[0] ) : 'Mockup' ); ?></span><span class="catalogue-view">View mockup ↗</span></div></a>
