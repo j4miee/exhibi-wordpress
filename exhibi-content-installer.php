@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Exhibi Content Installer
  * Description: Populates the Exhibi WordPress theme with editorial pages, collection imagery and prepared mockup product listings.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Author: Exhibi
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -10,7 +10,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'EXHIBI_CI_VERSION', '2.0.1' );
+define( 'EXHIBI_CI_VERSION', '2.0.2' );
 
 add_action( 'admin_menu', function () {
 	add_management_page( 'Exhibi Content Installer', 'Exhibi Content Installer', 'manage_options', 'exhibi-content-installer', 'exhibi_ci_screen' );
@@ -59,19 +59,43 @@ function exhibi_ci_image( $key, $scene, &$errors ) {
 	$option_key = 'exhibi_ci_image_' . sanitize_key( $key );
 	$existing = absint( get_option( $option_key ) );
 	if ( $existing && get_post( $existing ) ) { return $existing; }
-	if ( ! function_exists( 'media_sideload_image' ) ) {
+
+	if ( ! function_exists( 'media_handle_sideload' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 	}
-	$attachment_id = media_sideload_image( esc_url_raw( $scenes[ $scene ]['url'] ), 0, 'Exhibi placeholder: ' . $scenes[ $scene ]['alt'], 'id' );
+
+	// WordPress's media_sideload_image() rejects some valid image URLs when
+	// the URL contains query parameters after the image identifier. Download
+	// the file first, then let WordPress inspect and register the local file.
+	$image_url = esc_url_raw( $scenes[ $scene ]['url'] );
+	$host = wp_parse_url( $image_url, PHP_URL_HOST );
+	if ( 'images.unsplash.com' !== $host ) {
+		$errors[] = 'Image download failed for ' . $scene . ': image host is not permitted.';
+		return 0;
+	}
+
+	$tmp = download_url( $image_url, 30 );
+	if ( is_wp_error( $tmp ) ) {
+		$errors[] = 'Image download failed for ' . $scene . ': ' . $tmp->get_error_message();
+		return 0;
+	}
+
+	$file_array = array(
+		'name'     => sanitize_file_name( 'exhibi-' . sanitize_key( $scene ) . '.jpg' ),
+		'tmp_name' => $tmp,
+	);
+	$attachment_id = media_handle_sideload( $file_array, 0, 'Exhibi placeholder: ' . $scenes[ $scene ]['alt'] );
 	if ( is_wp_error( $attachment_id ) ) {
+		@unlink( $tmp );
 		$errors[] = 'Image download failed for ' . $scene . ': ' . $attachment_id->get_error_message();
 		return 0;
 	}
+
 	update_option( $option_key, (int) $attachment_id, false );
 	update_post_meta( $attachment_id, '_exhibi_placeholder_image', '1' );
-	update_post_meta( $attachment_id, '_exhibi_image_source', esc_url_raw( $scenes[ $scene ]['url'] ) );
+	update_post_meta( $attachment_id, '_exhibi_image_source', $image_url );
 	wp_update_post( array( 'ID' => $attachment_id, 'post_excerpt' => 'Temporary editorial placeholder image. Replace with Exhibi-owned mockup photography before launch.' ) );
 	return (int) $attachment_id;
 }
