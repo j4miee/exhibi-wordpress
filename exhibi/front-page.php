@@ -137,26 +137,23 @@ if ( 'carousel' === $hero_mode && count( $hero_images ) > 1 ) :
   <?php endif; ?>
 </section>
 
-<section id="studio" class="studio-section">
-  <div class="studio-heading reveal"><div><p class="section-kicker">Browser tool · Preview only</p><h2>Put your identity in the scene.</h2></div><p>Upload a logo, choose a scene and test the scale. The preview is a quick visual guide; the downloadable product is intended to provide the layered Photoshop workflow.</p></div>
-  <div class="studio-grid">
-    <div class="studio-canvas" id="studio-canvas" oncontextmenu="return false;">
-      <img class="studio-background" id="studio-background" src="<?php echo esc_url( exhibi_scene_image_url( 'can.jpg' ) ); ?>" alt="Mockup preview">
-      <img class="studio-logo" id="studio-logo" alt="Uploaded logo preview" hidden>
-      <div class="studio-watermark" aria-hidden="true"><?php for ( $i = 0; $i < 14; $i++ ) : ?><span>EXHIBI · PREVIEW　 EXHIBI · PREVIEW　 EXHIBI · PREVIEW</span><?php endfor; ?></div>
-      <button type="button" class="studio-add-logo" id="studio-add-logo">Add your logo ↗</button>
-      <span class="studio-watermark-label">Watermarked preview</span>
-    </div>
-    <div class="studio-controls">
-      <div><p class="control-kicker">01 — Your artwork</p><input id="studio-file" type="file" accept="image/png,image/svg+xml,image/jpeg" hidden><button type="button" class="upload-control" id="studio-upload">Choose a logo file <small>PNG, SVG or JPEG · transparent PNG recommended</small></button><button type="button" class="remove-logo" id="studio-remove" hidden>Remove artwork</button></div>
-      <div><p class="control-kicker">02 — Choose a scene</p><div class="scene-picker"><?php foreach ( $scenes as $index => $scene ) : ?><button type="button" class="scene-option <?php echo 0 === $index ? 'is-selected' : ''; ?>" data-scene="<?php echo esc_attr( wp_json_encode( $scene ) ); ?>" aria-label="<?php echo esc_attr( $scene['title'] ); ?>"><img src="<?php echo esc_url( $scene['src'] ); ?>" alt="" loading="lazy"></button><?php endforeach; ?></div><p class="selected-scene" id="selected-scene">Selected: Aluminium Can</p></div>
-      <div><div class="range-label"><label for="logo-scale">03 — Logo size</label><span id="scale-value">100%</span></div><input id="logo-scale" type="range" min="0.5" max="1.8" step="0.05" value="1"></div>
-      <div><div class="range-label"><label for="logo-opacity">04 — Artwork opacity</label><span id="opacity-value">82%</span></div><input id="logo-opacity" type="range" min="25" max="100" step="1" value="82"></div>
-      <div class="studio-export"><button type="button" id="studio-export" disabled>Export watermarked JPG preview</button><p>This browser tool exports a flattened, watermarked JPG for concept review. It is not the layered PSD download.</p></div>
+<section id="approach" class="approach-section">
+  <div class="approach-topline"><p class="section-kicker">The Exhibi point of view / 04</p><span>Independent by design · Made for creatives</span></div>
+  <div class="approach-intro reveal"><h2>Good design deserves<br><em>a better setting.</em></h2><p>We make the scenes, so you can make the work. Thoughtful art direction, tactile detail and practical files, all in one place.</p></div>
+  <div class="approach-stage" data-parallax-stage>
+    <div class="approach-image approach-image-main" data-parallax="0.12"><img src="<?php echo esc_url( exhibi_scene_image_url( 'coffee-1.png' ) ); ?>" alt="Art-directed coffee packaging mockup" loading="lazy"><span class="approach-image-label">01 / ART DIRECTION</span></div>
+    <div class="approach-image approach-image-side" data-parallax="-0.09"><img src="<?php echo esc_url( exhibi_scene_image_url( 'wine-1-upscaled.png' ) ); ?>" alt="Wine packaging mockup" loading="lazy"><span class="approach-image-label">02 / MATERIAL STUDIES</span></div>
+    <div class="approach-image approach-image-small" data-parallax="0.18"><img src="<?php echo esc_url( exhibi_scene_image_url( 'cards.jpg' ) ); ?>" alt="Printed stationery mockup" loading="lazy"><span class="approach-image-label">03 / PRINT & OBJECT</span></div>
+    <div class="approach-stamp" data-parallax="-0.14" aria-hidden="true"><span>EXHIBI</span><small>SCENES WITH<br>A POINT OF VIEW</small><b>↗</b></div><div class="approach-orbit" aria-hidden="true"></div><div class="approach-index" aria-hidden="true">E—001<br>53° 28′ N<br>02° 14′ W</div>
+  </div>
+  <div class="approach-bottom"><div class="approach-statement"><span class="approach-count">01 — 03</span><h3>More than a pretty picture.<br><em>A tool for better work.</em></h3></div>
+    <div class="approach-features">
+      <button class="approach-feature is-active" type="button" data-approach-feature="0"><span>01</span><span><strong>Considered art direction</strong><small>Distinctive scenes with a clear visual point of view.</small></span><b>↗</b></button>
+      <button class="approach-feature" type="button" data-approach-feature="1"><span>02</span><span><strong>Made for the workflow</strong><small>Layered PSDs that leave the creative control with you.</small></span><b>↗</b></button>
+      <button class="approach-feature" type="button" data-approach-feature="2"><span>03</span><span><strong>Room to make it yours</strong><small>Flexible scenes for identities, campaigns and ideas.</small></span><b>↗</b></button>
     </div>
   </div>
 </section>
-
 <section id="licence" class="licence-section">
   <div class="licence-heading"><p class="section-kicker">Simple usage terms</p><h2>Made to be used<span class="serif-dot">.</span></h2></div>
   <div class="licence-grid">
