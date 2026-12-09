@@ -143,4 +143,28 @@
     } catch(error) { console.error('Could not export the preview',error); alert('This image could not be exported. Try another scene or image.'); }
   });
   sceneButtons[0]?.dispatchEvent(new Event('click'));
+
+  // Homepage hero carousel.
+  document.querySelectorAll('[data-hero-carousel]').forEach(carousel => {
+    const slides = [...carousel.querySelectorAll('.hero-carousel-slide')];
+    if (slides.length < 2) return;
+    let current = 0;
+    const status = carousel.querySelector('[data-hero-status]');
+    const show = index => {
+      slides[current].classList.remove('is-active');
+      slides[current].setAttribute('aria-hidden', 'true');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('is-active');
+      slides[current].setAttribute('aria-hidden', 'false');
+      if (status) status.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    };
+    carousel.querySelector('[data-hero-prev]')?.addEventListener('click', () => show(current - 1));
+    carousel.querySelector('[data-hero-next]')?.addEventListener('click', () => show(current + 1));
+    if (!reduceMotion) {
+      let timer = window.setInterval(() => show(current + 1), Math.max(2000, Number(carousel.dataset.interval) || 5000));
+      carousel.addEventListener('mouseenter', () => window.clearInterval(timer));
+      carousel.addEventListener('mouseleave', () => { window.clearInterval(timer); timer = window.setInterval(() => show(current + 1), Math.max(2000, Number(carousel.dataset.interval) || 5000)); });
+    }
+  });
+
 })();
