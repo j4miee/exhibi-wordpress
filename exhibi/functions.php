@@ -43,6 +43,7 @@ function exhibi_assets() {
 		file_exists( $js_file ) ? (string) filemtime( $js_file ) : EXHIBI_VERSION,
 		true
 	);
+	wp_localize_script( 'exhibi-main', 'exhibiSceneImages', exhibi_get_scene_image_urls() );
 }
 add_action( 'wp_enqueue_scripts', 'exhibi_assets' );
 
@@ -155,6 +156,120 @@ function exhibi_render_hero_settings_page() {
 			</table>
 			<?php submit_button( 'Save Hero Banner' ); ?>
 		</form>
+	</div>
+	<?php
+}
+
+
+/**
+ * Local scene library. Images are imported into the WordPress Media Library.
+ */
+function exhibi_scene_image_ids() {
+	$stored = get_option( 'exhibi_scene_image_ids', array() );
+	return is_array( $stored ) ? $stored : array();
+}
+
+function exhibi_scene_image_url( $filename ) {
+	$ids = exhibi_scene_image_ids();
+	$id = isset( $ids[ $filename ] ) ? absint( $ids[ $filename ] ) : 0;
+	$url = $id ? wp_get_attachment_image_url( $id, 'full' ) : false;
+	return $url ? $url : '';
+}
+
+function exhibi_get_scene_image_urls() {
+	$files = array( 'can.jpg', 'cards.jpg', 'tote.jpg', 'tee.jpg', 'poster.jpg', 'cup.jpg', 'boxes-1-upscaled.png', 'coffee-1.png', 'menu-upscale.png', 'wine-1-upscaled.png' );
+	$urls = array();
+	foreach ( $files as $file ) {
+		$urls[ pathinfo( $file, PATHINFO_FILENAME ) ] = exhibi_scene_image_url( $file );
+	}
+	return $urls;
+}
+
+function exhibi_import_scene_images() {
+	if ( ! current_user_can( 'upload_files' ) ) {
+		wp_die( esc_html__( 'You do not have permission to import media.', 'exhibi' ) );
+	}
+	check_admin_referer( 'exhibi_import_scene_images' );
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	$files = array( 'can.jpg', 'cards.jpg', 'tote.jpg', 'tee.jpg', 'poster.jpg', 'cup.jpg', 'boxes-1-upscaled.png', 'coffee-1.png', 'menu-upscale.png', 'wine-1-upscaled.png' );
+	$ids = exhibi_scene_image_ids();
+	$imported = 0;
+	$errors = array();
+	foreach ( $files as $file ) {
+		if ( ! empty( $ids[ $file ] ) && get_post( absint( $ids[ $file ] ) ) ) {
+			continue;
+		}
+		$url = 'https://raw.githubusercontent.com/j4miee/watermark-mockup-studio/main/public/scenes/' . rawurlencode( $file );
+		$tmp = download_url( $url, 30 );
+		if ( is_wp_error( $tmp ) ) {
+			$errors[] = $file . ': ' . $tmp->get_error_message();
+			continue;
+		}
+		$attachment = array(
+			'name'     => $file,
+			'tmp_name' => $tmp,
+		);
+		$id = media_handle_sideload( $attachment, 0, pathinfo( $file, PATHINFO_FILENAME ) );
+		if ( is_wp_error( $id ) ) {
+			@unlink( $tmp );
+			$errors[] = $file . ': ' . $id->get_error_message();
+			continue;
+		}
+		$ids[ $file ] = (int) $id;
+		update_post_meta( $id, '_exhibi_scene_source', $file );
+		$imported++;
+	}
+	update_option( 'exhibi_scene_image_ids', $ids );
+	$redirect = add_query_arg(
+		array(
+			'page' => 'exhibi-image-library',
+			'imported' => $imported,
+			'errors' => count( $errors ),
+		),
+		admin_url( 'tools.php' )
+	);
+	if ( $errors ) {
+		set_transient( 'exhibi_scene_import_errors_' . get_current_user_id(), $errors, 5 * MINUTE_IN_SECONDS );
+	}
+	wp_safe_redirect( $redirect );
+	exit;
+}
+add_action( 'admin_post_exhibi_import_scene_images', 'exhibi_import_scene_images' );
+
+function exhibi_add_image_library_page() {
+	add_management_page( __( 'Exhibi Image Library', 'exhibi' ), __( 'Exhibi Image Library', 'exhibi' ), 'upload_files', 'exhibi-image-library', 'exhibi_render_image_library_page' );
+}
+add_action( 'admin_menu', 'exhibi_add_image_library_page' );
+
+function exhibi_render_image_library_page() {
+	if ( ! current_user_can( 'upload_files' ) ) {
+		return;
+	}
+	$ids = exhibi_scene_image_ids();
+	$errors = get_transient( 'exhibi_scene_import_errors_' . get_current_user_id() );
+	delete_transient( 'exhibi_scene_import_errors_' . get_current_user_id() );
+	?>
+	<div class="wrap">
+		<h1>Exhibi Image Library</h1>
+		<p>Import the theme's supplied scene images into your WordPress Media Library. Once imported, the homepage and preview studio use your WordPress-hosted copies, not the external image repository.</p>
+		<p><strong><?php echo esc_html( count( $ids ) ); ?> of 10 scene images registered.</strong></p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="exhibi_import_scene_images">
+			<?php wp_nonce_field( 'exhibi_import_scene_images' ); ?>
+			<?php submit_button( 'Import / repair scene images', 'primary', 'submit', false ); ?>
+		</form>
+		<?php if ( isset( $_GET['imported'] ) ) : ?>
+			<div class="notice notice-success"><p><?php echo esc_html( absint( $_GET['imported'] ) ); ?> images imported. Visit Media → Library to manage them.</p></div>
+		<?php endif; ?>
+		<?php if ( $errors ) : ?><div class="notice notice-error"><p>Some images could not be imported:</p><ul><?php foreach ( $errors as $error ) : ?><li><?php echo esc_html( $error ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+		<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:20px">
+			<?php foreach ( $ids as $file => $id ) : ?>
+				<div style="width:150px"><?php echo wp_get_attachment_image( $id, 'thumbnail', false, array( 'style' => 'width:150px;height:110px;object-fit:cover' ) ); ?><p><?php echo esc_html( $file ); ?></p></div>
+			<?php endforeach; ?>
+		</div>
 	</div>
 	<?php
 }
