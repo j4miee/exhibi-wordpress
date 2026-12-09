@@ -240,7 +240,7 @@ function exhibi_import_scene_images() {
 add_action( 'admin_post_exhibi_import_scene_images', 'exhibi_import_scene_images' );
 
 function exhibi_add_image_library_page() {
-	add_management_page( __( 'Exhibi Image Library', 'exhibi' ), __( 'Exhibi Image Library', 'exhibi' ), 'upload_files', 'exhibi-image-library', 'exhibi_render_image_library_page' );
+	add_theme_page( __( 'Exhibi Image Library', 'exhibi' ), __( 'Exhibi Image Library', 'exhibi' ), 'upload_files', 'exhibi-image-library', 'exhibi_render_image_library_page' );
 }
 add_action( 'admin_menu', 'exhibi_add_image_library_page' );
 
