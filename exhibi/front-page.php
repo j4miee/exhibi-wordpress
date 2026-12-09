@@ -7,19 +7,19 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 
-$scene_base = 'https://raw.githubusercontent.com/j4miee/watermark-mockup-studio/main/public/scenes/';
+$scene_base = '';
 $scenes = array(
-  array( 'id' => 'can', 'title' => 'Aluminium Can', 'tag' => 'Packaging', 'src' => $scene_base . 'can.jpg', 'x' => 41, 'y' => 57, 'w' => 14 ),
-  array( 'id' => 'cards', 'title' => 'Business Cards', 'tag' => 'Stationery', 'src' => $scene_base . 'cards.jpg', 'x' => 50, 'y' => 50, 'w' => 22 ),
-  array( 'id' => 'tote', 'title' => 'Canvas Tote', 'tag' => 'Apparel', 'src' => $scene_base . 'tote.jpg', 'x' => 50, 'y' => 55, 'w' => 22 ),
-  array( 'id' => 'tee', 'title' => 'Folded Tee', 'tag' => 'Apparel', 'src' => $scene_base . 'tee.jpg', 'x' => 50, 'y' => 45, 'w' => 20 ),
-  array( 'id' => 'poster', 'title' => 'Taped Poster', 'tag' => 'Print', 'src' => $scene_base . 'poster.jpg', 'x' => 50, 'y' => 48, 'w' => 30 ),
-  array( 'id' => 'cup', 'title' => 'Coffee Cup', 'tag' => 'Packaging', 'src' => $scene_base . 'cup.jpg', 'x' => 50, 'y' => 55, 'w' => 16 ),
+  array( 'id' => 'can', 'title' => 'Aluminium Can', 'tag' => 'Packaging', 'src' => exhibi_scene_image_url( 'can.jpg' ), 'x' => 41, 'y' => 57, 'w' => 14 ),
+  array( 'id' => 'cards', 'title' => 'Business Cards', 'tag' => 'Stationery', 'src' => exhibi_scene_image_url( 'cards.jpg' ), 'x' => 50, 'y' => 50, 'w' => 22 ),
+  array( 'id' => 'tote', 'title' => 'Canvas Tote', 'tag' => 'Apparel', 'src' => exhibi_scene_image_url( 'tote.jpg' ), 'x' => 50, 'y' => 55, 'w' => 22 ),
+  array( 'id' => 'tee', 'title' => 'Folded Tee', 'tag' => 'Apparel', 'src' => exhibi_scene_image_url( 'tee.jpg' ), 'x' => 50, 'y' => 45, 'w' => 20 ),
+  array( 'id' => 'poster', 'title' => 'Taped Poster', 'tag' => 'Print', 'src' => exhibi_scene_image_url( 'poster.jpg' ), 'x' => 50, 'y' => 48, 'w' => 30 ),
+  array( 'id' => 'cup', 'title' => 'Coffee Cup', 'tag' => 'Packaging', 'src' => exhibi_scene_image_url( 'cup.jpg' ), 'x' => 50, 'y' => 55, 'w' => 16 ),
 );
 $collections = array(
-  array( 'id' => 'daily-ritual', 'number' => '01', 'title' => 'The Daily Ritual', 'subtitle' => 'Coffee, packaging & everyday objects', 'description' => 'Scenes for the rituals, counters and objects that bring hospitality brands to life.', 'image' => $scene_base . 'cup.jpg', 'filter' => 'packaging' ),
-  array( 'id' => 'print-paper', 'number' => '02', 'title' => 'Print & Paper', 'subtitle' => 'A study in printed matter', 'description' => 'Tactile compositions for identities that live on paper.', 'image' => $scene_base . 'poster.jpg', 'filter' => 'print' ),
-  array( 'id' => 'off-duty', 'number' => '03', 'title' => 'Off Duty', 'subtitle' => 'Apparel & carry goods', 'description' => 'Relaxed, considered scenes for independent labels and merchandise.', 'image' => $scene_base . 'tote.jpg', 'filter' => 'apparel' ),
+  array( 'id' => 'daily-ritual', 'number' => '01', 'title' => 'The Daily Ritual', 'subtitle' => 'Coffee, packaging & everyday objects', 'description' => 'Scenes for the rituals, counters and objects that bring hospitality brands to life.', 'image' => exhibi_scene_image_url( 'cup.jpg' ), 'filter' => 'packaging' ),
+  array( 'id' => 'print-paper', 'number' => '02', 'title' => 'Print & Paper', 'subtitle' => 'A study in printed matter', 'description' => 'Tactile compositions for identities that live on paper.', 'image' => exhibi_scene_image_url( 'poster.jpg' ), 'filter' => 'print' ),
+  array( 'id' => 'off-duty', 'number' => '03', 'title' => 'Off Duty', 'subtitle' => 'Apparel & carry goods', 'description' => 'Relaxed, considered scenes for independent labels and merchandise.', 'image' => exhibi_scene_image_url( 'tote.jpg' ), 'filter' => 'apparel' ),
 );
 $products = function_exists( 'wc_get_products' ) ? wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'orderby' => 'menu_order', 'order' => 'ASC' ) ) : array();
 $categories = array( 'All', 'Packaging', 'Stationery', 'Apparel', 'Print' );
@@ -49,9 +49,9 @@ if ( 'carousel' === $hero_mode && count( $hero_images ) > 1 ) :
     <div class="hero-single-image" style="background-image:url('<?php echo esc_url( $hero_images[0] ); ?>')" aria-hidden="true"></div>
   <?php else : ?>
   <div class="hero-image-grid" aria-hidden="true">
-    <img src="<?php echo esc_url( $scene_base . 'cup.jpg' ); ?>" alt="" fetchpriority="high">
-    <img src="<?php echo esc_url( $scene_base . 'cards.jpg' ); ?>" alt="">
-    <img src="<?php echo esc_url( $scene_base . 'poster.jpg' ); ?>" alt="" loading="lazy">
+    <img src="<?php echo esc_url( exhibi_scene_image_url( 'cup.jpg' ) ); ?>" alt="" fetchpriority="high">
+    <img src="<?php echo esc_url( exhibi_scene_image_url( 'cards.jpg' ) ); ?>" alt="">
+    <img src="<?php echo esc_url( exhibi_scene_image_url( 'poster.jpg' ) ); ?>" alt="" loading="lazy">
   </div>
 <?php endif; ?>
 <?php endif; ?>
@@ -62,7 +62,7 @@ if ( 'carousel' === $hero_mode && count( $hero_images ) > 1 ) :
     foreach ( $words as $index => $word ) {
       echo '<span class="word-reveal" style="animation-delay:' . esc_attr( 0.15 + ( $index * 0.09 ) ) . 's">';
       if ( 'point' === $word ) {
-        echo '<span class="hero-inline-image"><img src="' . esc_url( $scene_base . 'can.jpg' ) . '" alt=""></span> <em>point</em>';
+        echo '<span class="hero-inline-image"><img src="' . esc_url( exhibi_scene_image_url( 'can.jpg' ) ) . '" alt=""></span> <em>point</em>';
       } else {
         echo esc_html( $word );
       }
@@ -138,7 +138,7 @@ if ( 'carousel' === $hero_mode && count( $hero_images ) > 1 ) :
   <div class="studio-heading reveal"><div><p class="section-kicker">Browser tool · Preview only</p><h2>Put your identity in the scene.</h2></div><p>Upload a logo, choose a scene and test the scale. The preview is a quick visual guide; the downloadable product is intended to provide the layered Photoshop workflow.</p></div>
   <div class="studio-grid">
     <div class="studio-canvas" id="studio-canvas" oncontextmenu="return false;">
-      <img class="studio-background" id="studio-background" src="<?php echo esc_url( $scene_base . 'can.jpg' ); ?>" alt="Mockup preview">
+      <img class="studio-background" id="studio-background" src="<?php echo esc_url( exhibi_scene_image_url( 'can.jpg' ) ); ?>" alt="Mockup preview">
       <img class="studio-logo" id="studio-logo" alt="Uploaded logo preview" hidden>
       <div class="studio-watermark" aria-hidden="true"><?php for ( $i = 0; $i < 14; $i++ ) : ?><span>EXHIBI · PREVIEW　 EXHIBI · PREVIEW　 EXHIBI · PREVIEW</span><?php endfor; ?></div>
       <button type="button" class="studio-add-logo" id="studio-add-logo">Add your logo ↗</button>
