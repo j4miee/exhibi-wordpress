@@ -19,14 +19,14 @@ defined( 'ABSPATH' ) || exit;
     <a class="nav-link" href="<?php echo esc_url( home_url( '/#collections' ) ); ?>">Collections</a>
     <a class="nav-link" href="<?php echo esc_url( home_url( '/#themes' ) ); ?>">Themes</a>
     <a class="nav-link" href="<?php echo esc_url( home_url( '/#catalogue' ) ); ?>">All mockups</a>
-    <a class="nav-link" href="<?php echo esc_url( home_url( '/#studio' ) ); ?>">Preview studio</a>
+    <a class="nav-link" href="<?php echo esc_url( home_url( '/#approach' ) ); ?>">The Exhibi approach</a>
   </nav>
   <button type="button" class="mobile-menu-toggle nav-glass" aria-expanded="false" aria-controls="mobile-nav">Menu +</button>
   <nav class="mobile-nav nav-glass" id="mobile-nav" hidden>
     <a href="<?php echo esc_url( home_url( '/#collections' ) ); ?>">Collections ↗</a>
     <a href="<?php echo esc_url( home_url( '/#themes' ) ); ?>">Themes ↗</a>
     <a href="<?php echo esc_url( home_url( '/#catalogue' ) ); ?>">All mockups ↗</a>
-    <a href="<?php echo esc_url( home_url( '/#studio' ) ); ?>">Preview studio ↗</a>
+    <a href="<?php echo esc_url( home_url( '/#approach' ) ); ?>">The Exhibi approach ↗</a>
     <a href="<?php echo esc_url( home_url( '/#licence' ) ); ?>">Licensing ↗</a>
     <?php if ( function_exists( 'wc_get_cart_url' ) ) : ?><a href="<?php echo esc_url( wc_get_cart_url() ); ?>">Shopping bag ↗</a><?php endif; ?>
   </nav>
