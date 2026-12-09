@@ -34,6 +34,9 @@ foreach ( $hero_ids as $hero_id ) {
   if ( $hero_url ) $hero_images[] = $hero_url;
 }
 $hero_interval = isset( $hero_settings['interval'] ) ? min( 12000, max( 2000, absint( $hero_settings['interval'] ) ) ) : 5000;
+$hero_inline_id = isset( $hero_settings['inline_image'] ) ? absint( $hero_settings['inline_image'] ) : 0;
+$hero_inline_url = $hero_inline_id ? wp_get_attachment_image_url( $hero_inline_id, 'full' ) : '';
+if ( ! $hero_inline_url ) { $hero_inline_url = exhibi_scene_image_url( 'can.jpg' ); }
 if ( 'single' === $hero_mode && ! empty( $hero_images ) ) $hero_images = array_slice( $hero_images, 0, 1 );
 if ( 'carousel' === $hero_mode && count( $hero_images ) > 1 ) :
 ?>
@@ -62,7 +65,7 @@ if ( 'carousel' === $hero_mode && count( $hero_images ) > 1 ) :
     foreach ( $words as $index => $word ) {
       echo '<span class="word-reveal" style="animation-delay:' . esc_attr( 0.15 + ( $index * 0.09 ) ) . 's">';
       if ( 'point' === $word ) {
-        echo '<span class="hero-inline-image"><img src="' . esc_url( exhibi_scene_image_url( 'can.jpg' ) ) . '" alt=""></span> <em>point</em>';
+        echo '<span class="hero-inline-image"><img src="' . esc_url( $hero_inline_url ) . '" alt=""></span> <em>point</em>';
       } else {
         echo esc_html( $word );
       }
