@@ -1,0 +1,32 @@
+name: Package hero banner update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'exhibi/functions.php'
+      - 'exhibi/front-page.php'
+      - 'exhibi/assets/js/main.js'
+      - 'exhibi/assets/css/main.css'
+      - '.github/workflows/package-hero.yml'
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build drop-in ZIP
+        run: |
+          mkdir -p package/exhibi/assets/js package/exhibi/assets/css
+          cp exhibi/functions.php package/exhibi/functions.php
+          cp exhibi/front-page.php package/exhibi/front-page.php
+          cp exhibi/assets/js/main.js package/exhibi/assets/js/main.js
+          cp exhibi/assets/css/main.css package/exhibi/assets/css/main.css
+          cd package
+          zip -r ../exhibi-hero-banner-update.zip exhibi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exhibi-hero-banner-update
+          path: exhibi-hero-banner-update.zip
+          retention-days: 7
