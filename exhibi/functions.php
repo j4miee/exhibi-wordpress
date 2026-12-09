@@ -105,7 +105,7 @@ function exhibi_hero_admin_assets( $hook ) {
 				frame.state().get('selection').each(function(att){
 					var a=att.toJSON(); ids.push(a.id);
 					var src=(a.sizes&&a.sizes.thumbnail)?a.sizes.thumbnail.url:a.url;
-					preview.push('<img src="'+src+'" alt="" style="width:90px;height:70px;object-fit:cover;margin:0 8px 8px 0">');
+					preview.push('<img src=\\''+src+'\\' alt=\\'\\' style=\\'width:90px;height:70px;object-fit:cover;margin:0 8px 8px 0\\'>');
 				});
 				$('#exhibi-hero-images').val(ids.join(','));
 				$('#exhibi-hero-preview').html(preview.join(''));
