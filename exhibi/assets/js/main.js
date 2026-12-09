@@ -121,4 +121,33 @@
     }
   });
 
+  // Update Exhibi licence details when a WooCommerce variation is selected.
+  document.querySelectorAll('form.variations_form').forEach(form => {
+    const panel = document.querySelector('[data-exhibi-licence-panel]');
+    if (!panel) return;
+    const name = panel.querySelector('[data-exhibi-licence-name]');
+    const values = [...panel.querySelectorAll('[data-exhibi-license-value]')];
+    const setDetails = variation => {
+      const data = variation && variation.exhibi_license_data ? variation.exhibi_license_data : null;
+      if (!data) {
+        panel.classList.remove('has-selection');
+        if (name) name.textContent = 'Select a licence';
+        values.forEach(row => { row.textContent = '—'; });
+        return;
+      }
+      const selected = Object.keys(variation.attributes || {}).map(key => {
+        const select = form.querySelector('[name="' + key + '"]');
+        const option = select && select.options[select.selectedIndex];
+        return option ? option.textContent.trim() : variation.attributes[key];
+      }).filter(Boolean).join(' / ');
+      if (name) name.textContent = selected || 'Selected licence';
+      values.forEach(row => { row.textContent = data[row.dataset.exhibiLicenseValue] || 'Not specified'; });
+      panel.classList.add('has-selection');
+    };
+    if (window.jQuery) {
+      window.jQuery(form).on('found_variation', (event, variation) => setDetails(variation));
+      window.jQuery(form).on('reset_data hide_variation', () => setDetails(null));
+    }
+  });
+
 })();
