@@ -67,8 +67,12 @@ function exhibi_sanitize_hero_settings( $input ) {
 	$clean = array();
 	$clean['mode'] = isset( $input['mode'] ) && in_array( $input['mode'], array( 'grid', 'single', 'carousel' ), true ) ? $input['mode'] : 'grid';
 	$clean['images'] = array();
-	if ( ! empty( $input['images'] ) && is_array( $input['images'] ) ) {
-		foreach ( $input['images'] as $image_id ) {
+	$submitted_images = isset( $input['images'] ) ? $input['images'] : array();
+	if ( is_string( $submitted_images ) ) {
+		$submitted_images = array_filter( array_map( 'absint', explode( ',', $submitted_images ) ) );
+	}
+	if ( ! empty( $submitted_images ) && is_array( $submitted_images ) ) {
+		foreach ( $submitted_images as $image_id ) {
 			$image_id = absint( $image_id );
 			if ( $image_id && wp_attachment_is_image( $image_id ) ) {
 				$clean['images'][] = $image_id;
