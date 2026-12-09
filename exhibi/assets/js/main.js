@@ -74,75 +74,29 @@
   }));
   applyFilters();
 
-  const sceneButtons = [...document.querySelectorAll('.scene-option')];
-  const background = document.getElementById('studio-background');
-  const logo = document.getElementById('studio-logo');
-  const file = document.getElementById('studio-file');
-  const upload = document.getElementById('studio-upload');
-  const add = document.getElementById('studio-add-logo');
-  const remove = document.getElementById('studio-remove');
-  const exportButton = document.getElementById('studio-export');
-  const scale = document.getElementById('logo-scale');
-  const opacity = document.getElementById('logo-opacity');
-  const scaleValue = document.getElementById('scale-value');
-  const opacityValue = document.getElementById('opacity-value');
-  const selected = document.getElementById('selected-scene');
-  let currentScene = { id:'can', title:'Aluminium Can', src:(window.exhibiSceneImages && window.exhibiSceneImages.can) ? window.exhibiSceneImages.can : '', x:41, y:57, w:14 };
-  let logoData = null;
-  const updateLogo = () => {
-    if (!logo) return;
-    logo.style.left = currentScene.x + '%'; logo.style.top = currentScene.y + '%';
-    logo.style.width = (currentScene.w * Number(scale.value)) + '%'; logo.style.opacity = Number(opacity.value) / 100;
-    scaleValue.textContent = Math.round(Number(scale.value) * 100) + '%';
-    opacityValue.textContent = opacity.value + '%';
-  };
-  const chooseFile = () => file?.click();
-  upload?.addEventListener('click', chooseFile); add?.addEventListener('click', chooseFile);
-  file?.addEventListener('change', () => {
-    const f = file.files?.[0]; if (!f) return;
-    if (!['image/png','image/svg+xml','image/jpeg'].includes(f.type)) { alert('Please choose a PNG, SVG or JPEG image.'); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      logoData = String(reader.result); logo.src = logoData; logo.hidden = false;
-      add.hidden = true; remove.hidden = false; exportButton.disabled = false; updateLogo();
+  // Editorial approach section: scroll parallax and selectable feature rows.
+  const parallaxStage = document.querySelector('[data-parallax-stage]');
+  const parallaxItems = [...document.querySelectorAll('[data-parallax]')];
+  const approachFeatures = [...document.querySelectorAll('[data-approach-feature]')];
+  if (parallaxStage && parallaxItems.length && !reduceMotion) {
+    let frame = 0;
+    const updateParallax = () => {
+      frame = 0;
+      const rect = parallaxStage.getBoundingClientRect();
+      const progress = (window.innerHeight * .5 - (rect.top + rect.height * .5)) / (window.innerHeight + rect.height);
+      parallaxItems.forEach(item => {
+        const factor = Number(item.dataset.parallax) || 0;
+        item.style.transform = 'translate3d(0,' + (progress * factor * 520) + 'px,0)';
+      });
     };
-    reader.readAsDataURL(f);
-  });
-  remove?.addEventListener('click', () => {
-    logoData = null; logo.hidden = true; logo.removeAttribute('src'); add.hidden = false; remove.hidden = true; exportButton.disabled = true; if (file) file.value = '';
-  });
-  sceneButtons.forEach(button => button.addEventListener('click', () => {
-    try {
-      currentScene = JSON.parse(button.dataset.scene);
-      background.src = currentScene.src;
-      selected.textContent = 'Selected: ' + currentScene.title;
-      sceneButtons.forEach(item => item.classList.toggle('is-selected', item === button));
-      updateLogo();
-    } catch (e) { console.error(e); }
+    const requestParallax = () => { if (!frame) frame = window.requestAnimationFrame(updateParallax); };
+    updateParallax();
+    window.addEventListener('scroll', requestParallax, {passive:true});
+    window.addEventListener('resize', requestParallax);
+  }
+  approachFeatures.forEach(button => button.addEventListener('click', () => {
+    approachFeatures.forEach(item => item.classList.toggle('is-active', item === button));
   }));
-  scale?.addEventListener('input', updateLogo); opacity?.addEventListener('input', updateLogo);
-
-  const loadImage = src => new Promise((resolve, reject) => { const image = new Image(); image.crossOrigin = 'anonymous'; image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
-  exportButton?.addEventListener('click', async () => {
-    if (!logoData) return;
-    try {
-      const [bg, mark] = await Promise.all([loadImage(currentScene.src), loadImage(logoData)]);
-      const canvas = document.createElement('canvas'); canvas.width = bg.naturalWidth; canvas.height = bg.naturalHeight;
-      const ctx = canvas.getContext('2d'); if (!ctx) return;
-      ctx.drawImage(bg,0,0);
-      const width = canvas.width * currentScene.w * Number(scale.value) / 100;
-      const height = width * mark.naturalHeight / mark.naturalWidth;
-      ctx.globalAlpha = Number(opacity.value) / 100; ctx.globalCompositeOperation = 'multiply';
-      ctx.drawImage(mark, canvas.width * currentScene.x / 100 - width/2, canvas.height * currentScene.y / 100 - height/2, width, height);
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-      ctx.save(); ctx.translate(canvas.width/2,canvas.height/2); ctx.rotate(-Math.PI/6);
-      ctx.font = '600 ' + Math.round(canvas.width/28) + 'px "Inter Tight",sans-serif'; ctx.fillStyle = 'rgba(20,20,20,.22)'; ctx.textAlign = 'center';
-      for (let y=-canvas.height;y<canvas.height;y+=canvas.width/7) for(let x=-canvas.width;x<canvas.width;x+=canvas.width/2.4) ctx.fillText('EXHIBI · PREVIEW',x+((y/10)%200),y);
-      ctx.restore();
-      const anchor=document.createElement('a'); anchor.download='exhibi-'+currentScene.id+'-preview.jpg'; anchor.href=canvas.toDataURL('image/jpeg',.88); anchor.click();
-    } catch(error) { console.error('Could not export the preview',error); alert('This image could not be exported. Try another scene or image.'); }
-  });
-  sceneButtons[0]?.dispatchEvent(new Event('click'));
 
   // Homepage hero carousel.
   document.querySelectorAll('[data-hero-carousel]').forEach(carousel => {
