@@ -81,6 +81,8 @@ function exhibi_sanitize_hero_settings( $input ) {
 		}
 	}
 	$clean['interval'] = isset( $input['interval'] ) ? min( 12000, max( 2000, absint( $input['interval'] ) ) ) : 5000;
+	$inline_image = isset( $input['inline_image'] ) ? absint( $input['inline_image'] ) : 0;
+	$clean['inline_image'] = $inline_image && wp_attachment_is_image( $inline_image ) ? $inline_image : 0;
 	return $clean;
 }
 
@@ -96,7 +98,9 @@ function exhibi_hero_admin_assets( $hook ) {
 	wp_enqueue_media();
 	wp_add_inline_script( 'jquery', "
 	jQuery(function($){
-		var frame;
+		var frame, inlineFrame;
+		$('#exhibi-inline-image-select').on('click', function(e){e.preventDefault();if(inlineFrame){inlineFrame.open();return;}inlineFrame=wp.media({title:'Choose inline hero mockup',button:{text:'Use this mockup'},multiple:false,library:{type:'image'}});inlineFrame.on('select',function(){var a=inlineFrame.state().get('selection').first().toJSON();$('#exhibi-inline-image').val(a.id);$('#exhibi-inline-image-preview').html('<img src=\''+((a.sizes&&a.sizes.thumbnail)?a.sizes.thumbnail.url:a.url)+'\' style=\'width:120px;height:90px;object-fit:cover\'>');});inlineFrame.open();});
+		$('#exhibi-inline-image-clear').on('click',function(e){e.preventDefault();$('#exhibi-inline-image').val('0');$('#exhibi-inline-image-preview').empty();});
 		$('#exhibi-hero-select').on('click', function(e){
 			e.preventDefault();
 			if(frame){frame.open();return;}
@@ -125,6 +129,8 @@ function exhibi_render_hero_settings_page() {
 	$mode = isset( $settings['mode'] ) ? $settings['mode'] : 'grid';
 	$images = isset( $settings['images'] ) && is_array( $settings['images'] ) ? $settings['images'] : array();
 	$interval = isset( $settings['interval'] ) ? absint( $settings['interval'] ) : 5000;
+	$inline_image = isset( $settings['inline_image'] ) ? absint( $settings['inline_image'] ) : 0;
+	$inline_thumb = $inline_image ? wp_get_attachment_image_url( $inline_image, 'thumbnail' ) : '';
 	?>
 	<div class="wrap">
 		<h1>Hero Banner</h1>
@@ -140,6 +146,7 @@ function exhibi_render_hero_settings_page() {
 					</select>
 					<p class="description">The original grid remains the default if no images are selected.</p>
 				</td></tr>
+				<tr><th scope="row">Inline title mockup</th><td><input type="hidden" id="exhibi-inline-image" name="exhibi_hero_settings[inline_image]" value="<?php echo esc_attr( $inline_image ); ?>"><button type="button" class="button button-secondary" id="exhibi-inline-image-select">Choose mockup</button> <button type="button" class="button" id="exhibi-inline-image-clear">Use default</button><p class="description">The cut-out mockup displayed inside the headline after “Mockups with a”.</p><div id="exhibi-inline-image-preview" style="margin-top:10px"><?php if ( $inline_thumb ) : ?><img src="<?php echo esc_url( $inline_thumb ); ?>" alt="" style="width:120px;height:90px;object-fit:cover"><?php endif; ?></div></td></tr>
 				<tr><th scope="row">Hero images</th><td>
 					<input type="hidden" id="exhibi-hero-images" name="exhibi_hero_settings[images]" value="<?php echo esc_attr( implode( ',', $images ) ); ?>">
 					<button type="button" class="button button-secondary" id="exhibi-hero-select">Choose images</button>
@@ -229,7 +236,7 @@ function exhibi_import_scene_images() {
 			'imported' => $imported,
 			'errors' => count( $errors ),
 		),
-		admin_url( 'tools.php' )
+		admin_url( 'upload.php' )
 	);
 	if ( $errors ) {
 		set_transient( 'exhibi_scene_import_errors_' . get_current_user_id(), $errors, 5 * MINUTE_IN_SECONDS );
@@ -244,32 +251,43 @@ function exhibi_add_image_library_page() {
 }
 add_action( 'admin_menu', 'exhibi_add_image_library_page' );
 
-function exhibi_render_image_library_page() {
-	if ( ! current_user_can( 'upload_files' ) ) {
-		return;
+function exhibi_save_scene_image() {
+	if ( ! current_user_can( 'upload_files' ) ) { wp_die( esc_html__( 'You do not have permission to manage scene images.', 'exhibi' ) ); }
+	check_admin_referer( 'exhibi_save_scene_image' );
+	$file = isset( $_POST['scene_file'] ) ? sanitize_file_name( wp_unslash( $_POST['scene_file'] ) ) : '';
+	$image_id = isset( $_POST['image_id'] ) ? absint( $_POST['image_id'] ) : 0;
+	$allowed = array( 'can.jpg', 'cards.jpg', 'tote.jpg', 'tee.jpg', 'poster.jpg', 'cup.jpg', 'boxes-1-upscaled.png', 'coffee-1.png', 'menu-upscale.png', 'wine-1-upscaled.png' );
+	if ( in_array( $file, $allowed, true ) && $image_id && wp_attachment_is_image( $image_id ) ) {
+		$ids = exhibi_scene_image_ids(); $ids[ $file ] = $image_id; update_option( 'exhibi_scene_image_ids', $ids ); update_post_meta( $image_id, '_exhibi_scene_source', $file );
 	}
-	$ids = exhibi_scene_image_ids();
-	$errors = get_transient( 'exhibi_scene_import_errors_' . get_current_user_id() );
-	delete_transient( 'exhibi_scene_import_errors_' . get_current_user_id() );
+	wp_safe_redirect( add_query_arg( 'scene_updated', '1', admin_url( 'upload.php?page=exhibi-image-library' ) ) ); exit;
+}
+add_action( 'admin_post_exhibi_save_scene_image', 'exhibi_save_scene_image' );
+
+function exhibi_scene_library_admin_assets( $hook ) {
+	if ( 'upload_page_exhibi-image-library' !== $hook ) { return; }
+	wp_enqueue_media();
+	wp_add_inline_script( 'jquery', "jQuery(function($){$('.exhibi-scene-choose').on('click',function(e){e.preventDefault();var form=$(this).closest('form'),frame=wp.media({title:'Choose replacement scene image',button:{text:'Use this image'},multiple:false,library:{type:'image'}});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();form.find('.exhibi-scene-image-id').val(a.id);form.find('.exhibi-scene-preview').attr('src',(a.sizes&&a.sizes.medium)?a.sizes.medium.url:a.url).show();form.find('.exhibi-scene-save').prop('disabled',false);});frame.open();});});" );
+}
+add_action( 'admin_enqueue_scripts', 'exhibi_scene_library_admin_assets' );
+
+function exhibi_render_image_library_page() {
+	if ( ! current_user_can( 'upload_files' ) ) { return; }
+	$ids = exhibi_scene_image_ids(); $errors = get_transient( 'exhibi_scene_import_errors_' . get_current_user_id() ); delete_transient( 'exhibi_scene_import_errors_' . get_current_user_id() );
+	$files = array( 'can.jpg', 'cards.jpg', 'tote.jpg', 'tee.jpg', 'poster.jpg', 'cup.jpg', 'boxes-1-upscaled.png', 'coffee-1.png', 'menu-upscale.png', 'wine-1-upscaled.png' );
 	?>
-	<div class="wrap">
-		<h1>Exhibi Image Library</h1>
-		<p>Import the theme's supplied scene images into your WordPress Media Library. Once imported, the homepage and preview studio use your WordPress-hosted copies, not the external image repository.</p>
-		<p><strong><?php echo esc_html( count( $ids ) ); ?> of 10 scene images registered.</strong></p>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="exhibi_import_scene_images">
-			<?php wp_nonce_field( 'exhibi_import_scene_images' ); ?>
-			<?php submit_button( 'Import / repair scene images', 'primary', 'submit', false ); ?>
-		</form>
-		<?php if ( isset( $_GET['imported'] ) ) : ?>
-			<div class="notice notice-success"><p><?php echo esc_html( absint( $_GET['imported'] ) ); ?> images imported. Visit Media → Library to manage them.</p></div>
-		<?php endif; ?>
-		<?php if ( $errors ) : ?><div class="notice notice-error"><p>Some images could not be imported:</p><ul><?php foreach ( $errors as $error ) : ?><li><?php echo esc_html( $error ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-		<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:20px">
-			<?php foreach ( $ids as $file => $id ) : ?>
-				<div style="width:150px"><?php echo wp_get_attachment_image( $id, 'thumbnail', false, array( 'style' => 'width:150px;height:110px;object-fit:cover' ) ); ?><p><?php echo esc_html( $file ); ?></p></div>
-			<?php endforeach; ?>
-		</div>
-	</div>
-	<?php
+	<div class="wrap"><h1>Exhibi Image Library</h1>
+	<p>Replace any scene with an image from your WordPress Media Library. Changes apply wherever that scene is used across the site.</p>
+	<?php if ( isset( $_GET['scene_updated'] ) ) : ?><div class="notice notice-success is-dismissible"><p>Scene image updated.</p></div><?php endif; ?>
+	<p><strong><?php echo esc_html( count( $ids ) ); ?> of 10 scene images registered.</strong></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="exhibi_import_scene_images"><?php wp_nonce_field( 'exhibi_import_scene_images' ); ?><?php submit_button( 'Import / repair missing scene images', 'secondary', 'submit', false ); ?></form>
+	<?php if ( isset( $_GET['imported'] ) ) : ?><div class="notice notice-success"><p><?php echo esc_html( absint( $_GET['imported'] ) ); ?> images imported.</p></div><?php endif; ?>
+	<?php if ( $errors ) : ?><div class="notice notice-error"><p>Some images could not be imported:</p><ul><?php foreach ( $errors as $error ) : ?><li><?php echo esc_html( $error ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+	<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:22px">
+	<?php foreach ( $files as $file ) : $id = isset( $ids[ $file ] ) ? absint( $ids[ $file ] ) : 0; $thumb = $id ? wp_get_attachment_image_url( $id, 'medium' ) : ''; ?>
+	<div style="background:#fff;border:1px solid #dcdcde;padding:14px"><strong><?php echo esc_html( $file ); ?></strong>
+	<img class="exhibi-scene-preview" src="<?php echo esc_url( $thumb ); ?>" alt="" style="display:<?php echo $thumb ? 'block' : 'none'; ?>;width:100%;height:150px;object-fit:contain;margin:10px 0;background:#f6f6f6">
+	<?php if ( ! $thumb ) : ?><p>No image assigned yet.</p><?php endif; ?>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="exhibi_save_scene_image"><input type="hidden" name="scene_file" value="<?php echo esc_attr( $file ); ?>"><input class="exhibi-scene-image-id" type="hidden" name="image_id" value="<?php echo esc_attr( $id ); ?>"><?php wp_nonce_field( 'exhibi_save_scene_image' ); ?><button type="button" class="button exhibi-scene-choose">Choose replacement</button> <button type="submit" class="button button-primary exhibi-scene-save" <?php disabled( ! $id ); ?>>Save image</button></form>
+	</div><?php endforeach; ?></div></div><?php
 }
