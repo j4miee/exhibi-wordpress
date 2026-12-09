@@ -267,7 +267,7 @@ add_action( 'admin_post_exhibi_save_scene_image', 'exhibi_save_scene_image' );
 function exhibi_scene_library_admin_assets( $hook ) {
 	if ( 'media_page_exhibi-image-library' !== $hook ) { return; }
 	wp_enqueue_media();
-	wp_add_inline_script( 'jquery', "jQuery(function(\$){\$('.exhibi-scene-choose').on('click',function(e){e.preventDefault();var form=$(this).closest('form'),frame=wp.media({title:'Choose replacement scene image',button:{text:'Use this image'},multiple:false,library:{type:'image'}});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();form.find('.exhibi-scene-image-id').val(a.id);form.find('.exhibi-scene-preview').attr('src',(a.sizes&&a.sizes.medium)?a.sizes.medium.url:a.url).show();form.find('.exhibi-scene-save').prop('disabled',false);});frame.open();});});" );
+	wp_add_inline_script( 'jquery', "jQuery(function(\$){\$('.exhibi-scene-choose').on('click',function(e){e.preventDefault();var form=$(this).closest('form'),frame=wp.media({title:'Choose replacement scene image',button:{text:'Use this image'},multiple:false,library:{type:'image'}});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();form.find('.exhibi-scene-image-id').val(a.id);form.find('.exhibi-scene-preview').attr('src',(a.sizes&&a.sizes.medium)?a.sizes.medium.url:a.url).show();form.find('.exhibi-scene-filename').text(a.filename||a.title||'Selected image');form.find('.exhibi-scene-save').prop('disabled',false);});frame.open();});});" );
 }
 add_action( 'admin_enqueue_scripts', 'exhibi_scene_library_admin_assets' );
 
@@ -284,10 +284,10 @@ function exhibi_render_image_library_page() {
 	<?php if ( isset( $_GET['imported'] ) ) : ?><div class="notice notice-success"><p><?php echo esc_html( absint( $_GET['imported'] ) ); ?> images imported.</p></div><?php endif; ?>
 	<?php if ( $errors ) : ?><div class="notice notice-error"><p>Some images could not be imported:</p><ul><?php foreach ( $errors as $error ) : ?><li><?php echo esc_html( $error ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 	<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:22px">
-	<?php foreach ( $files as $file ) : $id = isset( $ids[ $file ] ) ? absint( $ids[ $file ] ) : 0; $thumb = $id ? wp_get_attachment_image_url( $id, 'medium' ) : ''; ?>
+	<?php foreach ( $files as $file ) : $id = isset( $ids[ $file ] ) ? absint( $ids[ $file ] ) : 0; $thumb = $id ? wp_get_attachment_image_url( $id, 'medium' ) : ''; $current_filename = $id ? wp_basename( get_attached_file( $id ) ) : 'No image selected'; ?>
 	<div style="background:#fff;border:1px solid #dcdcde;padding:14px"><strong><?php echo esc_html( $file ); ?></strong>
 	<img class="exhibi-scene-preview" src="<?php echo esc_url( $thumb ); ?>" alt="" style="display:<?php echo $thumb ? 'block' : 'none'; ?>;width:100%;height:150px;object-fit:contain;margin:10px 0;background:#f6f6f6">
-	<?php if ( ! $thumb ) : ?><p>No image assigned yet.</p><?php endif; ?>
+	<?php if ( ! $thumb ) : ?><p>No image assigned yet.</p><?php endif; ?><p style="margin:8px 0;color:#646970">Selected file: <code class="exhibi-scene-filename"><?php echo esc_html( $current_filename ); ?></code></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="exhibi_save_scene_image"><input type="hidden" name="scene_file" value="<?php echo esc_attr( $file ); ?>"><input class="exhibi-scene-image-id" type="hidden" name="image_id" value="<?php echo esc_attr( $id ); ?>"><?php wp_nonce_field( 'exhibi_save_scene_image' ); ?><button type="button" class="button exhibi-scene-choose">Choose replacement</button> <button type="submit" class="button button-primary exhibi-scene-save" <?php disabled( ! $id ); ?>>Save image</button></form>
 	</div><?php endforeach; ?></div></div><?php
 }
