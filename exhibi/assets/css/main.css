@@ -189,3 +189,20 @@ img{display:block;max-width:100%;height:auto}
 .hero-carousel-controls button:hover{background:rgba(255,255,255,.2)}
 @media(max-width:640px){.hero-carousel-controls{right:22px;bottom:32px}}
 @media(prefers-reduced-motion:reduce){.hero-carousel-slide{transition:none;transform:none}}
+
+/* Product licence selector details and downloadable file specifications. */
+.exhibi-product-information{display:grid;grid-template-columns:1fr;gap:28px;margin-top:32px;padding-top:24px;border-top:1px solid var(--border)}
+.exhibi-product-info-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:15px;border-bottom:1px solid var(--fg);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.exhibi-product-info-heading>span:last-child{color:var(--muted);font-size:9px}
+.exhibi-live-licence{font-family:var(--serif);font-size:17px;font-style:italic;letter-spacing:0;text-transform:none}
+.exhibi-licence-list,.exhibi-spec-list{margin:0}
+.exhibi-licence-row,.exhibi-spec-row{display:grid;grid-template-columns:minmax(130px,.7fr) 1.3fr;gap:20px;padding:13px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.5}
+.exhibi-licence-row dt,.exhibi-spec-row dt{color:var(--muted)}
+.exhibi-licence-row dd,.exhibi-spec-row dd{margin:0;color:var(--fg)}
+.exhibi-licence-panel:not(.has-selection) .exhibi-licence-row dd{color:var(--muted)}
+.exhibi-know-more{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 0;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.exhibi-know-more span{margin-left:auto;color:var(--muted);font-size:11px;letter-spacing:0;text-transform:none}
+.exhibi-know-more b{font-size:16px;font-weight:400}
+.exhibi-file-specs{margin-top:8px}
+@media(min-width:900px){.exhibi-product-information{grid-template-columns:1fr 1fr;gap:40px}.exhibi-file-specs{margin-top:0}}
+@media(max-width:640px){.exhibi-product-information{gap:24px;margin-top:24px}.exhibi-licence-row,.exhibi-spec-row{grid-template-columns: minmax(110px,.8fr) 1.2fr;gap:12px;font-size:11px}.exhibi-product-info-heading{font-size:9px}.exhibi-know-more{font-size:10px}.exhibi-know-more span{font-size:10px}}
