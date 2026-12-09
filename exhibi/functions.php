@@ -267,7 +267,7 @@ add_action( 'admin_post_exhibi_save_scene_image', 'exhibi_save_scene_image' );
 function exhibi_scene_library_admin_assets( $hook ) {
 	if ( 'upload_page_exhibi-image-library' !== $hook ) { return; }
 	wp_enqueue_media();
-	wp_add_inline_script( 'jquery', "jQuery(function($){$('.exhibi-scene-choose').on('click',function(e){e.preventDefault();var form=$(this).closest('form'),frame=wp.media({title:'Choose replacement scene image',button:{text:'Use this image'},multiple:false,library:{type:'image'}});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();form.find('.exhibi-scene-image-id').val(a.id);form.find('.exhibi-scene-preview').attr('src',(a.sizes&&a.sizes.medium)?a.sizes.medium.url:a.url).show();form.find('.exhibi-scene-save').prop('disabled',false);});frame.open();});});" );
+	wp_add_inline_script( 'jquery', "jQuery(function(\$){\$('.exhibi-scene-choose').on('click',function(e){e.preventDefault();var form=$(this).closest('form'),frame=wp.media({title:'Choose replacement scene image',button:{text:'Use this image'},multiple:false,library:{type:'image'}});frame.on('select',function(){var a=frame.state().get('selection').first().toJSON();form.find('.exhibi-scene-image-id').val(a.id);form.find('.exhibi-scene-preview').attr('src',(a.sizes&&a.sizes.medium)?a.sizes.medium.url:a.url).show();form.find('.exhibi-scene-save').prop('disabled',false);});frame.open();});});" );
 }
 add_action( 'admin_enqueue_scripts', 'exhibi_scene_library_admin_assets' );
 
