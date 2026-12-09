@@ -291,3 +291,106 @@ function exhibi_render_image_library_page() {
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="exhibi_save_scene_image"><input type="hidden" name="scene_file" value="<?php echo esc_attr( $file ); ?>"><input class="exhibi-scene-image-id" type="hidden" name="image_id" value="<?php echo esc_attr( $id ); ?>"><?php wp_nonce_field( 'exhibi_save_scene_image' ); ?><button type="button" class="button exhibi-scene-choose">Choose replacement</button> <button type="submit" class="button button-primary exhibi-scene-save" <?php disabled( ! $id ); ?>>Save image</button></form>
 	</div><?php endforeach; ?></div></div><?php
 }
+
+
+/**
+ * Product licence information and file specifications.
+ * Licence terms are stored per variation; file specifications are stored per product.
+ */
+function exhibi_license_field_labels() {
+	return array(
+		'company_size'      => __( 'Company size', 'exhibi' ),
+		'time_period'       => __( 'Time period', 'exhibi' ),
+		'number_of_projects'=> __( 'Number of projects', 'exhibi' ),
+		'client_usage'      => __( 'Client usage', 'exhibi' ),
+		'commercial_use'    => __( 'Commercial use', 'exhibi' ),
+		'distribution_limit'=> __( 'Distribution limit', 'exhibi' ),
+		'paid_promotion'    => __( 'Paid promotion', 'exhibi' ),
+	);
+}
+
+function exhibi_variation_license_fields( $loop, $variation_data, $variation ) {
+	$labels = exhibi_license_field_labels();
+	echo '<div class="exhibi-variation-license-fields"><p><strong>' . esc_html__( 'Exhibi licence terms', 'exhibi' ) . '</strong></p>';
+	foreach ( $labels as $key => $label ) {
+		woocommerce_wp_text_input( array(
+			'id'            => 'exhibi_license_' . $key . '[' . $loop . ']',
+			'name'          => 'exhibi_license_' . $key . '[' . $loop . ']',
+			'label'         => $label,
+			'value'         => get_post_meta( $variation->ID, '_exhibi_license_' . $key, true ),
+			'wrapper_class' => 'form-row form-row-first',
+			'desc_tip'      => true,
+			'description'   => __( 'Shown to customers when this licence is selected.', 'exhibi' ),
+		) );
+	}
+	echo '</div>';
+}
+add_action( 'woocommerce_product_after_variable_attributes', 'exhibi_variation_license_fields', 10, 3 );
+
+function exhibi_save_variation_license_fields( $variation_id, $loop ) {
+	foreach ( exhibi_license_field_labels() as $key => $label ) {
+		$field = 'exhibi_license_' . $key;
+		if ( isset( $_POST[ $field ][ $loop ] ) ) {
+			$value = sanitize_text_field( wp_unslash( $_POST[ $field ][ $loop ] ) );
+			update_post_meta( $variation_id, '_exhibi_license_' . $key, $value );
+		}
+	}
+}
+add_action( 'woocommerce_save_product_variation', 'exhibi_save_variation_license_fields', 10, 2 );
+
+function exhibi_product_file_fields() {
+	global $post;
+	woocommerce_wp_text_input( array( 'id' => '_exhibi_files_included', 'label' => __( 'Files included', 'exhibi' ), 'value' => get_post_meta( $post->ID, '_exhibi_files_included', true ), 'desc_tip' => true, 'description' => __( 'For example: 1 PSD file.', 'exhibi' ) ) );
+	woocommerce_wp_text_input( array( 'id' => '_exhibi_file_format', 'label' => __( 'Files format', 'exhibi' ), 'value' => get_post_meta( $post->ID, '_exhibi_file_format', true ), 'desc_tip' => true, 'description' => __( 'For example: Adobe Photoshop 2026.', 'exhibi' ) ) );
+	woocommerce_wp_text_input( array( 'id' => '_exhibi_image_size', 'label' => __( 'Image size', 'exhibi' ), 'value' => get_post_meta( $post->ID, '_exhibi_image_size', true ), 'desc_tip' => true, 'description' => __( 'For example: File #01: 4000px x 6000px / 300 dpi.', 'exhibi' ) ) );
+	woocommerce_wp_text_input( array( 'id' => '_exhibi_licence_url', 'label' => __( 'Know more URL', 'exhibi' ), 'value' => get_post_meta( $post->ID, '_exhibi_licence_url', true ), 'desc_tip' => true, 'description' => __( 'Optional link to your full licence terms. Defaults to the Licences page.', 'exhibi' ) ) );
+}
+add_action( 'woocommerce_product_options_general_product_data', 'exhibi_product_file_fields' );
+
+function exhibi_save_product_file_fields( $product_id ) {
+	foreach ( array( '_exhibi_files_included', '_exhibi_file_format', '_exhibi_image_size' ) as $key ) {
+		if ( isset( $_POST[ $key ] ) ) {
+			update_post_meta( $product_id, $key, sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
+		}
+	}
+	if ( isset( $_POST['_exhibi_licence_url'] ) ) {
+		update_post_meta( $product_id, '_exhibi_licence_url', esc_url_raw( wp_unslash( $_POST['_exhibi_licence_url'] ) ) );
+	}
+}
+add_action( 'woocommerce_process_product_meta', 'exhibi_save_product_file_fields' );
+
+function exhibi_add_variation_license_data( $data, $product, $variation ) {
+	$data['exhibi_license_data'] = array();
+	foreach ( exhibi_license_field_labels() as $key => $label ) {
+		$data['exhibi_license_data'][ $key ] = (string) get_post_meta( $variation->get_id(), '_exhibi_license_' . $key, true );
+	}
+	return $data;
+}
+add_filter( 'woocommerce_available_variation', 'exhibi_add_variation_license_data', 10, 3 );
+
+function exhibi_render_product_licence_and_specs() {
+	global $product;
+	if ( ! $product instanceof WC_Product ) { return; }
+	$labels = exhibi_license_field_labels();
+	$licence_url = get_post_meta( $product->get_id(), '_exhibi_licence_url', true );
+	if ( ! $licence_url ) { $licence_url = get_permalink( get_page_by_path( 'licences' ) ); }
+	$specs = array(
+		'files_included' => array( __( 'Files included', 'exhibi' ), get_post_meta( $product->get_id(), '_exhibi_files_included', true ) ),
+		'file_format'    => array( __( 'Files format', 'exhibi' ), get_post_meta( $product->get_id(), '_exhibi_file_format', true ) ),
+		'image_size'     => array( __( 'Image size', 'exhibi' ), get_post_meta( $product->get_id(), '_exhibi_image_size', true ) ),
+	);
+	$has_specs = (bool) array_filter( wp_list_pluck( $specs, 1 ) );
+	?>
+	<section class="exhibi-product-information" aria-label="<?php esc_attr_e( 'Licence and file information', 'exhibi' ); ?>">
+		<div class="exhibi-licence-panel" data-exhibi-licence-panel>
+			<div class="exhibi-product-info-heading"><span><?php esc_html_e( 'Licence details', 'exhibi' ); ?></span><span class="exhibi-live-licence" data-exhibi-licence-name><?php esc_html_e( 'Select a licence', 'exhibi' ); ?></span></div>
+			<dl class="exhibi-licence-list">
+			<?php foreach ( $labels as $key => $label ) : ?><div class="exhibi-licence-row"><dt><?php echo esc_html( $label ); ?></dt><dd data-exhibi-license-value="<?php echo esc_attr( $key ); ?>">—</dd></div><?php endforeach; ?>
+			</dl>
+			<?php if ( $licence_url ) : ?><a class="exhibi-know-more" href="<?php echo esc_url( $licence_url ); ?>"><?php esc_html_e( 'Know more', 'exhibi' ); ?><span><?php esc_html_e( 'Read more about our licences', 'exhibi' ); ?></span><b aria-hidden="true">↗</b></a><?php endif; ?>
+		</div>
+		<?php if ( $has_specs ) : ?><div class="exhibi-file-specs"><div class="exhibi-product-info-heading"><span><?php esc_html_e( 'Files & specifications', 'exhibi' ); ?></span><span>EXHIBI / FILE INFO</span></div><dl class="exhibi-spec-list"><?php foreach ( $specs as $spec ) : if ( '' === trim( (string) $spec[1] ) ) { continue; } ?><div class="exhibi-spec-row"><dt><?php echo esc_html( $spec[0] ); ?></dt><dd><?php echo esc_html( $spec[1] ); ?></dd></div><?php endforeach; ?></dl></div><?php endif; ?>
+	</section>
+	<?php
+}
+add_action( 'woocommerce_after_add_to_cart_form', 'exhibi_render_product_licence_and_specs', 15 );
