@@ -87,7 +87,7 @@
   const scaleValue = document.getElementById('scale-value');
   const opacityValue = document.getElementById('opacity-value');
   const selected = document.getElementById('selected-scene');
-  let currentScene = { id:'can', title:'Aluminium Can', src:'https://raw.githubusercontent.com/j4miee/watermark-mockup-studio/main/public/scenes/can.jpg', x:41, y:57, w:14 };
+  let currentScene = { id:'can', title:'Aluminium Can', src:(window.exhibiSceneImages && window.exhibiSceneImages.can) ? window.exhibiSceneImages.can : '', x:41, y:57, w:14 };
   let logoData = null;
   const updateLogo = () => {
     if (!logo) return;
