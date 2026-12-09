@@ -24,12 +24,37 @@ $collections = array(
 $products = function_exists( 'wc_get_products' ) ? wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'orderby' => 'menu_order', 'order' => 'ASC' ) ) : array();
 $categories = array( 'All', 'Packaging', 'Stationery', 'Apparel', 'Print' );
 ?>
-<section id="top" class="hero-section">
+<?php
+$hero_settings = get_option( 'exhibi_hero_settings', array() );
+$hero_mode = isset( $hero_settings['mode'] ) ? $hero_settings['mode'] : 'grid';
+$hero_ids = isset( $hero_settings['images'] ) && is_array( $hero_settings['images'] ) ? $hero_settings['images'] : array();
+$hero_images = array();
+foreach ( $hero_ids as $hero_id ) {
+  $hero_url = wp_get_attachment_image_url( absint( $hero_id ), 'full' );
+  if ( $hero_url ) $hero_images[] = $hero_url;
+}
+$hero_interval = isset( $hero_settings['interval'] ) ? min( 12000, max( 2000, absint( $hero_settings['interval'] ) ) ) : 5000;
+if ( 'single' === $hero_mode && ! empty( $hero_images ) ) $hero_images = array_slice( $hero_images, 0, 1 );
+if ( 'carousel' === $hero_mode && count( $hero_images ) > 1 ) :
+?>
+<section id="top" class="hero-section hero-carousel" data-hero-carousel data-interval="<?php echo esc_attr( $hero_interval ); ?>">
+  <div class="hero-carousel-track" aria-label="Featured banner images">
+    <?php foreach ( $hero_images as $hero_index => $hero_image ) : ?>
+      <div class="hero-carousel-slide <?php echo 0 === $hero_index ? 'is-active' : ''; ?>" style="background-image:url('<?php echo esc_url( $hero_image ); ?>')" aria-hidden="<?php echo 0 === $hero_index ? 'false' : 'true'; ?>"></div>
+    <?php endforeach; ?>
+  </div>
+<?php else : ?>
+<section id="top" class="hero-section <?php echo 'single' === $hero_mode && ! empty( $hero_images ) ? 'hero-single' : ''; ?>">
+  <?php if ( 'single' === $hero_mode && ! empty( $hero_images ) ) : ?>
+    <div class="hero-single-image" style="background-image:url('<?php echo esc_url( $hero_images[0] ); ?>')" aria-hidden="true"></div>
+  <?php else : ?>
   <div class="hero-image-grid" aria-hidden="true">
     <img src="<?php echo esc_url( $scene_base . 'cup.jpg' ); ?>" alt="" fetchpriority="high">
     <img src="<?php echo esc_url( $scene_base . 'cards.jpg' ); ?>" alt="">
     <img src="<?php echo esc_url( $scene_base . 'poster.jpg' ); ?>" alt="" loading="lazy">
   </div>
+<?php endif; ?>
+<?php endif; ?>
   <div class="hero-shade" aria-hidden="true"></div><div class="hero-orbit" aria-hidden="true"></div>
   <p class="hero-eyebrow fade-up">Art-directed PSD mockups · Free and premium</p>
   <h1 class="hero-title"><?php
@@ -46,6 +71,7 @@ $categories = array( 'All', 'Packaging', 'Stationery', 'Apparel', 'Print' );
   ?></h1>
   <div class="hero-bottom fade-up"><p>Distinctive scenes. Considered light. Layered PSDs made for designers and creative studios.</p><a class="hero-cta" href="#collections">Explore the catalogue <span>↗</span></a></div>
   <span class="hero-footer-note">Independent mockup studio · Est. 2026</span>
+  <?php if ( isset( $hero_mode ) && 'carousel' === $hero_mode && count( $hero_images ) > 1 ) : ?><div class="hero-carousel-controls" aria-label="Carousel controls"><button type="button" data-hero-prev aria-label="Previous slide">←</button><span data-hero-status>01 / <?php echo esc_html( sprintf( '%02d', count( $hero_images ) ) ); ?></span><button type="button" data-hero-next aria-label="Next slide">→</button></div><?php endif; ?>
   <a href="#collections" class="hero-scroll">Scroll to explore ↓</a>
 </section>
 
