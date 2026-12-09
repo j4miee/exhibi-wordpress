@@ -17,6 +17,7 @@ function exhibi_setup() {
 	add_theme_support( 'custom-logo', array( 'height' => 80, 'width' => 220, 'flex-height' => true, 'flex-width' => true ) );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 	add_theme_support( 'woocommerce' );
+	add_theme_support( 'widgets' );
 	add_theme_support( 'wc-product-gallery-zoom' );
 	add_theme_support( 'wc-product-gallery-lightbox' );
 	add_theme_support( 'wc-product-gallery-slider' );
@@ -26,6 +27,44 @@ function exhibi_setup() {
 	) );
 }
 add_action( 'after_setup_theme', 'exhibi_setup' );
+
+/**
+ * Footer widget area for editable content blocks.
+ */
+function exhibi_widgets_init() {
+	register_sidebar( array(
+		'name'          => __( 'Footer content', 'exhibi' ),
+		'id'            => 'footer-content',
+		'description'   => __( 'Optional blocks displayed above the footer navigation.', 'exhibi' ),
+		'before_widget' => '<div id="%1$s" class="footer-widget %2$s">',
+		'after_widget'  => '</div>',
+		'before_title'  => '<h3 class="footer-widget-title">',
+		'after_title'   => '</h3>',
+	) );
+}
+add_action( 'widgets_init', 'exhibi_widgets_init' );
+
+/**
+ * Small footer details editable from Appearance → Customize → Footer settings.
+ */
+function exhibi_customize_register( $wp_customize ) {
+	$wp_customize->add_section( 'exhibi_footer_settings', array(
+		'title'       => __( 'Exhibi footer', 'exhibi' ),
+		'priority'    => 160,
+		'description' => __( 'Edit the small supporting line shown in the site footer.', 'exhibi' ),
+	) );
+	$wp_customize->add_setting( 'exhibi_footer_tagline', array(
+		'default'           => 'Art-directed mockups for independent creatives.',
+		'sanitize_callback' => 'sanitize_text_field',
+		'transport'         => 'refresh',
+	) );
+	$wp_customize->add_control( 'exhibi_footer_tagline', array(
+		'label'   => __( 'Footer tagline', 'exhibi' ),
+		'section' => 'exhibi_footer_settings',
+		'type'    => 'text',
+	) );
+}
+add_action( 'customize_register', 'exhibi_customize_register' );
 
 function exhibi_assets() {
 	$css_file = get_template_directory() . '/assets/css/main.css';
