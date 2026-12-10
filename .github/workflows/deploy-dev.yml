@@ -1,0 +1,114 @@
+name: Deploy Exhibi custom code to dev
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_confirmation:
+        description: "Confirm the target is dev.exhibi.io"
+        required: true
+        type: choice
+        options:
+          - no-deploy
+          - dev.exhibi.io
+        default: no-deploy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exhibi-dev-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: inputs.target_confirmation == 'dev.exhibi.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: exhibi-dev
+    env:
+      FTP_HOST: ${{ vars.DEV_FTP_HOST }}
+      FTP_PROTOCOL: ${{ vars.DEV_FTP_PROTOCOL }}
+      FTP_PORT: ${{ vars.DEV_FTP_PORT }}
+      WP_ROOT: ${{ vars.DEV_FTP_WORDPRESS_ROOT }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check configuration and prepare exact target folders
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${FTP_HOST:?Set environment variable DEV_FTP_HOST}"
+          : "${FTP_PROTOCOL:?Set environment variable DEV_FTP_PROTOCOL}"
+          : "${FTP_PORT:?Set environment variable DEV_FTP_PORT}"
+          : "${WP_ROOT:?Set environment variable DEV_FTP_WORDPRESS_ROOT}"
+
+          case "$FTP_PROTOCOL" in
+            ftp|ftps|ftps-legacy) ;;
+            *) echo "DEV_FTP_PROTOCOL must be ftp, ftps, or ftps-legacy"; exit 1 ;;
+          esac
+          [[ "$FTP_PORT" =~ ^[0-9]+$ ]] && (( FTP_PORT > 0 && FTP_PORT <= 65535 )) || {
+            echo "DEV_FTP_PORT must be a port from 1 to 65535"
+            exit 1
+          }
+          case "$WP_ROOT" in
+            ""|"/"|"."|"./") echo "Set the exact WordPress document root; refusing a server-root target"; exit 1 ;;
+            */wp-content/*) echo "Set the WordPress root itself, not a wp-content subfolder"; exit 1 ;;
+          esac
+
+          THEME_DIR="${WP_ROOT%/}/wp-content/themes/exhibi/"
+          PLUGIN_DIR="${WP_ROOT%/}/wp-content/plugins/exhibi-content-installer/"
+          {
+            echo "THEME_DIR=$THEME_DIR"
+            echo "PLUGIN_DIR=$PLUGIN_DIR"
+          } >> "$GITHUB_ENV"
+
+          test -f exhibi/style.css
+          test -f exhibi-content-installer.php
+          mkdir -p deploy-content-installer
+          cp exhibi-content-installer.php deploy-content-installer/exhibi-content-installer.php
+
+      - name: Deploy Exhibi theme to dev
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
+        with:
+          server: ${{ env.FTP_HOST }}
+          protocol: ${{ env.FTP_PROTOCOL }}
+          port: ${{ env.FTP_PORT }}
+          username: ${{ secrets.DEV_FTP_USERNAME }}
+          password: ${{ secrets.DEV_FTP_PASSWORD }}
+          local-dir: ./exhibi/
+          server-dir: ${{ env.THEME_DIR }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.htaccess
+            **/wp-config.php
+            **/wp-admin/**
+            **/wp-includes/**
+            **/uploads/**
+            **/cache/**
+            **/upgrade/**
+            **/backups/**
+
+      - name: Deploy Exhibi Content Installer plugin to dev
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
+        with:
+          server: ${{ env.FTP_HOST }}
+          protocol: ${{ env.FTP_PROTOCOL }}
+          port: ${{ env.FTP_PORT }}
+          username: ${{ secrets.DEV_FTP_USERNAME }}
+          password: ${{ secrets.DEV_FTP_PASSWORD }}
+          local-dir: ./deploy-content-installer/
+          server-dir: ${{ env.PLUGIN_DIR }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.htaccess
+            **/wp-config.php
+            **/wp-admin/**
+            **/wp-includes/**
+            **/uploads/**
+            **/cache/**
+            **/upgrade/**
+            **/backups/**
