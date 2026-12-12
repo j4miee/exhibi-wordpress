@@ -139,3 +139,27 @@
 @media(min-width:1100px){.collections-section .collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.collections-section .collection-card-offset{margin-top:0}}
 @media(max-width:1099px){.collections-section .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collections-section .collection-card-offset{margin-top:0}}
 @media(max-width:640px){.collections-section .collection-grid{grid-template-columns:1fr}}
+
+
+/* Swiss editorial product controls */
+.woocommerce div.product .woocommerce-tabs{margin:88px 0 0;border-top:1px solid var(--fg);padding-top:0}
+.woocommerce div.product .woocommerce-tabs ul.tabs{display:flex;gap:0;margin:0 0 36px;padding:0;border:0;background:transparent}
+.woocommerce div.product .woocommerce-tabs ul.tabs:before,
+.woocommerce div.product .woocommerce-tabs ul.tabs li:before,
+.woocommerce div.product .woocommerce-tabs ul.tabs li:after{display:none!important;content:none!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs li{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.woocommerce div.product .woocommerce-tabs ul.tabs li a{display:block;padding:17px 24px 15px 0;margin-right:28px;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;transition:color .2s ease,border-color .2s ease}
+.woocommerce div.product .woocommerce-tabs ul.tabs li.active a,
+.woocommerce div.product .woocommerce-tabs ul.tabs li a:hover{border-bottom-color:var(--fg);background:transparent;color:var(--fg)}
+.woocommerce div.product .woocommerce-tabs .panel{margin:0;padding:0;max-width:920px;background:transparent}
+.woocommerce div.product .woocommerce-tabs .panel h2{margin:0 0 22px;font-size:clamp(24px,3vw,38px);font-weight:500;letter-spacing:-.045em}
+.woocommerce div.product .woocommerce-tabs .panel p{font-size:14px;line-height:1.8;color:var(--muted)}
+.woocommerce div.product #reviews #comments ol.commentlist{padding:0}
+.woocommerce div.product #reviews #comments ol.commentlist li .comment-text{margin-left:64px;padding:20px 0;border:0;border-top:1px solid var(--border);border-radius:0}
+.woocommerce div.product #reviews #review_form_wrapper{margin-top:42px;padding-top:28px;border-top:1px solid var(--border)}
+.woocommerce div.product #review_form #respond .form-submit input{min-height:46px;padding:0 22px;border:1px solid var(--fg);border-radius:0;background:var(--fg);color:#fff;font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;transition:background .2s ease,color .2s ease}
+.woocommerce div.product #review_form #respond .form-submit input:hover{background:transparent;color:var(--fg)}
+.exhibi-product-information .exhibi-variation-licence-copy{margin:0 0 16px;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:13px;line-height:1.75;color:var(--muted)}
+.exhibi-product-information .exhibi-variation-licence-copy[hidden]{display:none}
+.exhibi-product-information .exhibi-live-licence{font-size:9px;letter-spacing:.13em;text-transform:uppercase}
+@media(max-width:640px){.woocommerce div.product .woocommerce-tabs{margin-top:60px}.woocommerce div.product .woocommerce-tabs ul.tabs li a{margin-right:18px;padding-right:0;font-size:10px}}
