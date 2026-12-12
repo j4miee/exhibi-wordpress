@@ -206,3 +206,26 @@ img{display:block;max-width:100%;height:auto}
 .exhibi-file-specs{margin-top:8px}
 @media(min-width:900px){.exhibi-product-information{grid-template-columns:1fr 1fr;gap:40px}.exhibi-file-specs{margin-top:0}}
 @media(max-width:640px){.exhibi-product-information{gap:24px;margin-top:24px}.exhibi-licence-row,.exhibi-spec-row{grid-template-columns: minmax(110px,.8fr) 1.2fr;gap:12px;font-size:11px}.exhibi-product-info-heading{font-size:9px}.exhibi-know-more{font-size:10px}.exhibi-know-more span{font-size:10px}}
+
+
+/* Swiss editorial styling for the WooCommerce description and review tabs */
+.woocommerce div.product .woocommerce-tabs{margin:76px 0 0;border-top:1px solid var(--fg);padding-top:0}
+.woocommerce div.product .woocommerce-tabs ul.tabs{display:flex;gap:0;margin:0 0 32px;padding:0;border:0;background:transparent}
+.woocommerce div.product .woocommerce-tabs ul.tabs:before,
+.woocommerce div.product .woocommerce-tabs ul.tabs li:before,
+.woocommerce div.product .woocommerce-tabs ul.tabs li:after{display:none!important;content:none!important}
+.woocommerce div.product .woocommerce-tabs ul.tabs li{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.woocommerce div.product .woocommerce-tabs ul.tabs li a{display:block;padding:17px 22px 14px 0;margin-right:28px;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;transition:color .2s ease,border-color .2s ease}
+.woocommerce div.product .woocommerce-tabs ul.tabs li.active a,
+.woocommerce div.product .woocommerce-tabs ul.tabs li a:hover{border-bottom-color:var(--fg);background:transparent;color:var(--fg)}
+.woocommerce div.product .woocommerce-tabs .panel{margin:0;padding:0;max-width:900px;background:transparent}
+.woocommerce div.product .woocommerce-tabs .panel h2{margin:0 0 20px;font-size:clamp(24px,3vw,36px);font-weight:500;letter-spacing:-.045em}
+.woocommerce div.product .woocommerce-tabs .panel p{font-size:13px;line-height:1.85;color:var(--muted)}
+.woocommerce div.product #reviews #comments ol.commentlist{padding:0}
+.woocommerce div.product #reviews #comments ol.commentlist li .comment-text{margin-left:64px;padding:20px 0;border:0;border-top:1px solid var(--border);border-radius:0}
+.woocommerce div.product #reviews #review_form_wrapper{margin-top:38px;padding-top:26px;border-top:1px solid var(--border)}
+.woocommerce div.product #review_form #respond .form-submit input{min-height:44px;padding:0 22px;border:1px solid var(--fg);border-radius:0;background:var(--fg);color:#fff;font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;transition:background .2s ease,color .2s ease}
+.woocommerce div.product #review_form #respond .form-submit input:hover{background:transparent;color:var(--fg)}
+.exhibi-product-information .exhibi-variation-licence-copy{margin:0 0 16px;padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:12px;line-height:1.8;color:var(--muted)}
+.exhibi-product-information .exhibi-variation-licence-copy[hidden]{display:none}
+@media(max-width:640px){.woocommerce div.product .woocommerce-tabs{margin-top:54px}.woocommerce div.product .woocommerce-tabs ul.tabs li a{margin-right:18px;padding-right:0;font-size:9px}}
