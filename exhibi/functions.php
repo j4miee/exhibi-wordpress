@@ -388,6 +388,7 @@ function exhibi_render_product_licence_and_specs() {
 	<section class="exhibi-product-information" aria-label="<?php esc_attr_e( 'Licence and file information', 'exhibi' ); ?>">
 		<div class="exhibi-licence-panel">
 			<div class="exhibi-product-info-heading"><span><?php esc_html_e( 'Licence details', 'exhibi' ); ?></span><span class="exhibi-live-licence"><?php esc_html_e( 'Standard licence', 'exhibi' ); ?></span></div>
+			<div class="exhibi-variation-licence-copy" hidden aria-live="polite"></div>
 			<dl class="exhibi-licence-list">
 			<?php foreach ( $terms as $term ) : ?><div class="exhibi-licence-row"><dt><?php echo esc_html( $term[0] ); ?></dt><dd><?php echo esc_html( $term[1] ); ?></dd></div><?php endforeach; ?>
 			</dl>
