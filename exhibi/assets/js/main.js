@@ -122,3 +122,41 @@
   });
 
 })();
+
+/* Display each variation's own licence explanation when its option is chosen.
+   Add the text in WooCommerce > Product > Variations > Description. */
+(function($){
+  if(!$) return;
+  $(document).on('found_variation','form.variations_form',function(event,variation){
+    var panel=document.querySelector('.exhibi-product-information');
+    if(!panel) return;
+    var copy=panel.querySelector('.exhibi-variation-licence-copy');
+    var terms=panel.querySelector('.exhibi-licence-list');
+    var description=(variation && variation.variation_description || '').trim();
+    var selected=Array.from(this.querySelectorAll('select')).map(function(select){
+      return select.options[select.selectedIndex] ? select.options[select.selectedIndex].text.trim() : '';
+    }).filter(function(value){return value && value.toLowerCase()!=='choose an option';});
+    var label=panel.querySelector('.exhibi-live-licence');
+    if(label) label.textContent=selected.length ? selected.join(' / ') : 'Selected licence';
+    if(description){
+      copy.innerHTML=description;
+      copy.hidden=false;
+      terms.hidden=true;
+    }else{
+      copy.innerHTML='';
+      copy.hidden=true;
+      terms.hidden=false;
+    }
+  });
+  $(document).on('reset_data','form.variations_form',function(){
+    var panel=document.querySelector('.exhibi-product-information');
+    if(!panel) return;
+    var label=panel.querySelector('.exhibi-live-licence');
+    if(label) label.textContent='Standard licence';
+    var copy=panel.querySelector('.exhibi-variation-licence-copy');
+    var terms=panel.querySelector('.exhibi-licence-list');
+    copy.innerHTML='';
+    copy.hidden=true;
+    terms.hidden=false;
+  });
+})(window.jQuery);
