@@ -144,36 +144,3 @@
   });
   sceneButtons[0]?.dispatchEvent(new Event('click'));
 })();
-
-
-/* Sync the licence information with the selected WooCommerce variation.
-   Add the relevant explanation to each variation's Description field. */
-(function($){
-  if(!$) return;
-  $(document).on('found_variation','form.variations_form',function(event,variation){
-    var $panel=$('.exhibi-product-information').first();
-    if(!$panel.length) return;
-    var $copy=$panel.find('.exhibi-variation-licence-copy');
-    var $terms=$panel.find('.exhibi-licence-list');
-    var description=(variation && variation.variation_description || '').trim();
-    var selected=[];
-    $(this).find('select').each(function(){
-      var value=$(this).find('option:selected').text().trim();
-      if(value && value.toLowerCase()!=='choose an option') selected.push(value);
-    });
-    $panel.find('.exhibi-live-licence').text(selected.length ? selected.join(' / ') : 'Selected licence');
-    if(description){
-      $copy.html(description).prop('hidden',false);
-      $terms.hide();
-    }else{
-      $copy.empty().prop('hidden',true);
-      $terms.show();
-    }
-  });
-  $(document).on('reset_data','form.variations_form',function(){
-    var $panel=$('.exhibi-product-information').first();
-    $panel.find('.exhibi-live-licence').text('Standard licence');
-    $panel.find('.exhibi-variation-licence-copy').empty().prop('hidden',true);
-    $panel.find('.exhibi-licence-list').show();
-  });
-})(window.jQuery);
