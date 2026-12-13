@@ -85,6 +85,11 @@ function exhibi_render_product_details_box( $post ) {
 		'exhibi_software' => array( 'Software / compatibility', 'For example: Adobe Photoshop CC 2020+.' ),
 		'exhibi_contents' => array( 'What is included', 'Separate items with line breaks. Only list files actually included.' ),
 		'exhibi_license_note' => array( 'Product-specific licence note', 'Optional clarification for this product. General licence terms still apply.' ),
+		'exhibi_visual_campaign' => array( 'Visual campaign / credited studio', 'Optional campaign or creator credit shown in the product information.' ),
+		'exhibi_files_included' => array( 'Number of files / mockups', 'For example: 12 mockups or 39 files.' ),
+		'exhibi_file_size' => array( 'Download size', 'For example: 1.2 GB or several folders.' ),
+		'exhibi_image_size' => array( 'Image dimensions / resolution', 'For example: 6000 × 6000 px / 300 dpi.' ),
+		'exhibi_included_products' => array( 'Included product IDs', 'Optional comma-separated WooCommerce product IDs included in this collection.' ),
 	);
 	echo '<style>.exhibi-meta-field{margin:0 0 16px}.exhibi-meta-field label{display:block;font-weight:600;margin-bottom:5px}.exhibi-meta-field input,.exhibi-meta-field textarea{width:100%;max-width:760px}.exhibi-meta-field p{margin:4px 0;color:#646970}</style>';
 	foreach ( $fields as $key => $field ) {
@@ -110,7 +115,7 @@ function exhibi_save_product_details( $post_id ) {
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
 	}
-	$keys = array( 'exhibi_product_subtitle', 'exhibi_dimensions', 'exhibi_file_format', 'exhibi_software', 'exhibi_contents', 'exhibi_license_note' );
+	$keys = array( 'exhibi_product_subtitle', 'exhibi_dimensions', 'exhibi_file_format', 'exhibi_software', 'exhibi_contents', 'exhibi_license_note', 'exhibi_visual_campaign', 'exhibi_files_included', 'exhibi_file_size', 'exhibi_image_size', 'exhibi_included_products' );
 	foreach ( $keys as $key ) {
 		if ( isset( $_POST[ $key ] ) ) {
 			$value = 'exhibi_contents' === $key || 'exhibi_license_note' === $key
